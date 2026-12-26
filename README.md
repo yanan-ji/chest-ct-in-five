@@ -5,13 +5,13 @@
 
 **在线访问：<https://yanan-ji.github.io/chest-ct-in-five/>**
 
-- 3 个模块 · 12 节短课 · 52 个学习屏 · 31 个术语卡
-- 影像基础 / 胸部 · CT / 骨盆 · CT
+- 5 个模块 · 14 节短课 · 58 个学习屏 · 36 个术语卡
+- 影像基础 / 胸部 · CT / 骨盆 · CT / 脑 · MRI / 颈部 · 超声
 - 前四课用真实 CT 切片讲方位、CT 值、窗技术和胸部区域
 - 动态读片器：584 张 CT 切片、三切面、肺叶高亮
 - 课程页主图可点击放大；图片优先、正文与辅助文字分层
 - 首页按部位/主题 × 影像方式筛选；8 道分诊小测可给学习起点
-- 目前以 CT 为主；MRI、超声、X 光/DR 会按同一结构逐步加入
+- 目前 CT 为主；MRI、超声各 1 课试读，X 光/DR 待加入
 
 ## 使用
 
@@ -52,7 +52,7 @@
 - 心脏解剖插画：前面观 Patrick J. Lynch，*Heart anterior exterior view*，CC BY 2.5；后面观 BruceBlaus（Blausen Medical），*Blausen 0456 Heart Posterior*，CC BY 3.0。
   <https://commons.wikimedia.org/wiki/File:Heart_anterior_exterior_view.jpg>
   <https://commons.wikimedia.org/wiki/File:Blausen_0456_Heart_Posterior.png>
-- 当前活动课程的 CT 与 mask 图都来自上述公开数据；心脏前/后面观为署名授权插图。已无自制示意图。
+- 当前活动课程的 CT 与 mask 图都来自上述公开数据；心脏前/后面观为署名授权插图；脑 MRI 来自 PLOS ONE 2015（CC BY 4.0）；甲状腺超声来自 Nevit Dilmen（CC BY-SA 3.0）。已无自制示意图。
 - 语音：macOS 系统语音 `Tingting` / `Samantha` 合成，供本地学习样片使用。
 
 本仓库内容归原作者所有；第三方素材以其各自许可为准。

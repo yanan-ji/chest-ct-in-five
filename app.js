@@ -198,7 +198,9 @@
     "ct-chest-structures": "assets/ct-lessons/ct-chest-structures.webp",
     "ct-chest-coronal": "assets/ct-lessons/ct-chest-coronal.webp",
     "heart-anatomy-exterior": "assets/anatomy/heart-anterior-exterior.webp",
-    "heart-posterior-pulmonary-veins": "assets/anatomy/heart-posterior-pulmonary-veins.webp"
+    "heart-posterior-pulmonary-veins": "assets/anatomy/heart-posterior-pulmonary-veins.webp",
+    "brain-t1-regions": "assets/mri/brain-t1-regions.png",
+    "thyroid-ultrasound": "assets/ultrasound/thyroid-nevit-ccbysa30.jpg"
   };
 
   function artSrc(art) {
@@ -566,7 +568,7 @@
     return { cls: "is-todo", label: "未学" };
   }
 
-  const PLANNED_MODALITIES = ["MRI", "超声", "X 光/DR"];
+  const PLANNED_MODALITIES = ["X 光/DR"];
 
   function browseChip(kind, value, label) {
     const active = browseFilter[kind] === value;

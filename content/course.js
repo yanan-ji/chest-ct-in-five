@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.5.2",
+    "version": "3.6.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -59,6 +59,34 @@ window.COURSE = {
       ],
       "region": "骨盆",
       "modality": "CT"
+    },
+    {
+      "id": "mri-pilot",
+      "no": "04",
+      "titleCN": "脑 · MRI",
+      "titleEN": "BRAIN · MRI",
+      "blurbCN": "正常脑的 T1 加权 MRI，认识 MRI 的横断位。",
+      "blurbEN": "Normal-brain T1-weighted MRI: the axial plane.",
+      "accent": "green",
+      "region": "脑",
+      "modality": "MRI",
+      "lessons": [
+        "brain-mri"
+      ]
+    },
+    {
+      "id": "us-pilot",
+      "no": "05",
+      "titleCN": "颈部 · 超声",
+      "titleEN": "NECK · ULTRASOUND",
+      "blurbCN": "一张真实甲状腺超声，认识超声的实时灰阶成像。",
+      "blurbEN": "A real thyroid ultrasound: real-time grey-scale imaging.",
+      "accent": "coral",
+      "region": "颈部",
+      "modality": "超声",
+      "lessons": [
+        "thyroid-us"
+      ]
     }
   ],
   "lessons": {
@@ -1033,6 +1061,109 @@ window.COURSE = {
         {
           "cn": "髋臼是髋骨上的杯口，包住股骨头，形成髋关节。",
           "en": "The acetabulum is the cup on the hip bone that holds the femoral head and forms the hip joint."
+        }
+      ]
+    },
+    "brain-mri": {
+      "titleCN": "脑 MRI：横断位与 T1 加权",
+      "titleEN": "Brain MRI: axial and T1-weighted",
+      "blurbCN": "用正常脑的 T1 加权 MRI，看 MRI 的横断位和灰阶。",
+      "blurbEN": "A normal-brain T1-weighted MRI: axial plane and grey scale.",
+      "steps": [
+        {
+          "kicker": "MRI · T1 加权",
+          "art": "brain-t1-regions",
+          "artTone": "soft",
+          "artLabelCN": "真实 MRI · T1 加权",
+          "artLabelEN": "PLOS ONE · CC BY 4.0",
+          "alt": "正常脑的 T1 加权横断位 MRI，标注了脑区；来源 PLOS ONE（Zhao 等，2015），CC BY 4.0。",
+          "titleCN": "T1 加权像看脑结构",
+          "titleEN": "T1-weighted imaging shows brain structure.",
+          "detailCN": "这是正常脑的 T1 加权横断位；脂肪较亮，脑脊液较暗。",
+          "detailEN": "A normal-brain T1-weighted axial image; fat is bright and CSF is dark.",
+          "noteCN": "MRI 用不同序列显示不同组织；T1 加权常用于显示解剖结构。",
+          "noteEN": "Different MRI sequences highlight different tissues; T1 is often used for anatomy.",
+          "terms": [
+            "mri",
+            "t1"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "在 T1 加权像里，脑脊液通常偏暗还是偏亮？",
+        "questionEN": "On T1-weighted imaging, is CSF usually dark or bright?",
+        "options": [
+          {
+            "cn": "偏暗",
+            "en": "Dark",
+            "correct": true
+          },
+          {
+            "cn": "偏亮",
+            "en": "Bright",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，T1 加权像里水（脑脊液）偏暗。",
+        "correctEN": "Yes — water (CSF) is dark on T1.",
+        "wrongCN": "再想想：T1 加权里脂肪亮、水暗。",
+        "wrongEN": "On T1, fat is bright and water is dark."
+      },
+      "takeaways": [
+        {
+          "cn": "MRI 有多种序列；T1 加权用于显示解剖结构。",
+          "en": "MRI has multiple sequences; T1-weighted images show anatomy."
+        }
+      ]
+    },
+    "thyroid-us": {
+      "titleCN": "超声是怎么看的",
+      "titleEN": "How ultrasound looks",
+      "blurbCN": "用一张真实甲状腺超声，认识超声的实时灰阶影像。",
+      "blurbEN": "A real thyroid ultrasound: real-time grey-scale imaging.",
+      "steps": [
+        {
+          "kicker": "超声 · ULTRASOUND",
+          "art": "thyroid-ultrasound",
+          "artTone": "soft",
+          "artLabelCN": "真实超声 · 甲状腺",
+          "artLabelEN": "Nevit Dilmen · CC BY-SA 3.0",
+          "alt": "甲状腺超声图像（本例可见结节）；作者 Nevit Dilmen，CC BY-SA 3.0。",
+          "titleCN": "超声是实时灰阶影像",
+          "titleEN": "Ultrasound is real-time grey-scale imaging.",
+          "detailCN": "超声用高频声波实时成像；灰阶反映组织的回声。",
+          "detailEN": "Ultrasound uses high-frequency sound in real time; grey scale reflects tissue echogenicity.",
+          "noteCN": "本例是甲状腺超声，可见结节，不是正常无病变示例。",
+          "noteEN": "This thyroid ultrasound shows a nodule; it is not a normal/no-lesion example.",
+          "terms": [
+            "ultrasound"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "超声图像的灰阶主要反映什么？",
+        "questionEN": "What does ultrasound grey scale mainly reflect?",
+        "options": [
+          {
+            "cn": "组织的回声",
+            "en": "Tissue echogenicity",
+            "correct": true
+          },
+          {
+            "cn": "组织密度（HU）",
+            "en": "Tissue attenuation (HU)",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，超声灰阶反映组织的回声。",
+        "correctEN": "Yes — ultrasound grey scale reflects tissue echogenicity.",
+        "wrongCN": "再想想：HU 是 CT 的密度单位，不是超声。",
+        "wrongEN": "HU is a CT attenuation unit, not ultrasound."
+      },
+      "takeaways": [
+        {
+          "cn": "超声是实时灰阶影像；灰阶反映组织回声。",
+          "en": "Ultrasound is real-time grey-scale; grey scale reflects echogenicity."
         }
       ]
     }

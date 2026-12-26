@@ -269,6 +269,46 @@ window.GLOSSARY = {
       "en": "acetabulum",
       "defCN": "髋骨外侧的杯状窝，包住股骨头，形成髋关节。",
       "defEN": "The cup-shaped socket of the hip bone that holds the femoral head and forms the hip joint."
+    },
+    {
+      "id": "mri",
+      "category": "imaging",
+      "cn": "磁共振成像",
+      "en": "MRI",
+      "defCN": "利用磁场和射频脉冲成像，软组织对比好，不是 X 线。",
+      "defEN": "Imaging with magnetic fields and radiofrequency pulses; good soft-tissue contrast, not X-ray."
+    },
+    {
+      "id": "t1",
+      "category": "imaging",
+      "cn": "T1 加权",
+      "en": "T1-weighted",
+      "defCN": "MRI 的一种加权：脂肪较亮、水（脑脊液）较暗，常用于显示解剖结构。",
+      "defEN": "An MRI weighting where fat is bright and water/CSF is dark; often used to show anatomy."
+    },
+    {
+      "id": "ultrasound",
+      "category": "imaging",
+      "cn": "超声",
+      "en": "ultrasound",
+      "defCN": "用高频声波实时成像；灰阶反映组织的回声。",
+      "defEN": "Real-time imaging with high-frequency sound; grey scale reflects tissue echogenicity."
+    },
+    {
+      "id": "pleural-effusion",
+      "category": "anatomy",
+      "cn": "胸腔积液",
+      "en": "pleural effusion",
+      "defCN": "胸膜腔内液体异常增多。",
+      "defEN": "Abnormal accumulation of fluid in the pleural space."
+    },
+    {
+      "id": "pneumothorax",
+      "category": "anatomy",
+      "cn": "气胸",
+      "en": "pneumothorax",
+      "defCN": "胸膜腔内出现气体，肺可受压。",
+      "defEN": "Air in the pleural space; the lung may be compressed."
     }
   ]
 };
