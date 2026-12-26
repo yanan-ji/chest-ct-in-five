@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.6.0",
+    "version": "3.6.1",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -183,7 +183,9 @@ window.COURSE = {
           "cn": "轴位、冠状位、矢状位是同一套数据的三个切面。",
           "en": "Axial, coronal and sagittal are three cuts through the same data."
         }
-      ]
+      ],
+      "level": "入门",
+      "prereq": []
     },
     "density": {
       "titleCN": "CT 成像与窗技术",
@@ -277,7 +279,9 @@ window.COURSE = {
           "cn": "调窗只改变显示方式，不改变原始数据。",
           "en": "Windowing changes the display, not the raw data."
         }
-      ]
+      ],
+      "level": "入门",
+      "prereq": []
     },
     "volume": {
       "titleCN": "断层影像的体数据与多平面重建",
@@ -370,6 +374,10 @@ window.COURSE = {
           "cn": "CT 是三维体数据；同一套数据可以从横断位、冠状位和矢状位观察。",
           "en": "CT is a three-dimensional volume; the same data can be viewed in axial, coronal and sagittal planes."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "orientation"
       ]
     },
     "chest-overview": {
@@ -462,6 +470,10 @@ window.COURSE = {
           "cn": "胸部 CT 先分区域：胸壁、胸膜、肺、纵隔、气道。",
           "en": "First divide a chest CT into zones: chest wall, pleura, lung, mediastinum, airway."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "orientation"
       ]
     },
     "two-trees": {
@@ -537,6 +549,10 @@ window.COURSE = {
           "cn": "肺动脉：右心室 → 肺；肺静脉：肺 → 左心房。",
           "en": "Pulmonary artery: right ventricle → lungs. Pulmonary vein: lungs → left atrium."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "chest-overview"
       ]
     },
     "paired-bronchus": {
@@ -605,6 +621,11 @@ window.COURSE = {
           "cn": "CT 上找伴行对：支气管 + 肺动脉。",
           "en": "On CT, look for the pair: bronchus + pulmonary artery."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "two-trees",
+        "airway-tree"
       ]
     },
     "pulmonary-veins": {
@@ -679,6 +700,10 @@ window.COURSE = {
           "cn": "肺动脉伴支气管；肺静脉回左心房。",
           "en": "Pulmonary arteries follow the bronchi; pulmonary veins return to the left atrium."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "two-trees"
       ]
     },
     "airway-tree": {
@@ -754,6 +779,10 @@ window.COURSE = {
           "cn": "气道从气管→隆突→主支气管→叶/段支气管；肺动脉跟着它走。",
           "en": "Airway: trachea → carina → main bronchi → lobar and segmental bronchi; the pulmonary artery follows."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "chest-overview"
       ]
     },
     "lobes-pleura": {
@@ -831,6 +860,10 @@ window.COURSE = {
           "cn": "右三叶、左两叶；叶间裂分叶，胸膜围成胸膜腔。",
           "en": "Right three lobes, left two; fissures divide lobes and pleura encloses the pleural cavity."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "chest-overview"
       ]
     },
     "mediastinum": {
@@ -904,6 +937,10 @@ window.COURSE = {
           "cn": "纵隔在两肺之间：心脏、大血管、气管、食管、淋巴结。",
           "en": "The mediastinum lies between the lungs: heart, great vessels, trachea, esophagus, lymph nodes."
         }
+      ],
+      "level": "进阶",
+      "prereq": [
+        "chest-overview"
       ]
     },
     "bone-window": {
@@ -983,6 +1020,10 @@ window.COURSE = {
           "cn": "骨窗看外圈骨皮质和内部骨松质；白不等于骨密度报告。",
           "en": "A bone window shows the bright cortex and inner trabecular bone; bright does not mean a bone-density report."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "density"
       ]
     },
     "pelvis-bones": {
@@ -1062,6 +1103,10 @@ window.COURSE = {
           "cn": "髋臼是髋骨上的杯口，包住股骨头，形成髋关节。",
           "en": "The acetabulum is the cup on the hip bone that holds the femoral head and forms the hip joint."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "bone-window"
       ]
     },
     "brain-mri": {
@@ -1114,6 +1159,10 @@ window.COURSE = {
           "cn": "MRI 有多种序列；T1 加权用于显示解剖结构。",
           "en": "MRI has multiple sequences; T1-weighted images show anatomy."
         }
+      ],
+      "level": "基础",
+      "prereq": [
+        "orientation"
       ]
     },
     "thyroid-us": {
@@ -1165,7 +1214,9 @@ window.COURSE = {
           "cn": "超声是实时灰阶影像；灰阶反映组织回声。",
           "en": "Ultrasound is real-time grey-scale; grey scale reflects echogenicity."
         }
-      ]
+      ],
+      "level": "入门",
+      "prereq": []
     }
   }
 };

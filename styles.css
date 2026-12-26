@@ -2109,3 +2109,18 @@ body { font-size: 17px; }
 .modality-tab.is-active { background: var(--ink); color: #fff8eb; border-color: var(--ink); }
 .modality-tab.is-active span { color: rgba(255, 248, 235, .6); }
 .modality-tab.is-planned { opacity: .55; cursor: not-allowed; border-style: dashed; background: transparent; }
+
+/* v3.6.1: lesson difficulty badge and prerequisite hint. */
+.lesson-tile-tags { display: flex; align-items: center; gap: 5px; }
+.lesson-level {
+  padding: 3px 7px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mod) 42%, transparent);
+  color: var(--mod-ink);
+  font-size: 9px;
+  line-height: 1.2;
+}
+.lesson-level--beginner { color: #2e6a8e; border-color: rgba(92, 140, 168, .55); }
+.lesson-level--basic { color: #5a6b33; border-color: rgba(140, 160, 80, .55); }
+.lesson-level--advanced { color: #944733; border-color: rgba(200, 100, 75, .55); }
+.lesson-prereq { margin: 9px 4px 2px; color: var(--muted); font-size: 11px; line-height: 1.4; }

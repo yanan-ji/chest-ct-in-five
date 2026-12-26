@@ -95,6 +95,8 @@
     viewerState.index[id] = plane.defaultIndex;
   }
 
+  const LEVEL_KEY = { "入门": "beginner", "基础": "basic", "进阶": "advanced" };
+
   function saveState() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -411,7 +413,8 @@
         <div class="lesson-context">第 ${info.number} 课 / ${orderedLessons.length} · ${esc(info.module.titleCN)}</div>
         <div class="step-count">${pad(index + 1)} <span>/ ${pad(totalSteps)}</span></div>
       </div>
-      <div class="lesson-progress-track" aria-hidden="true"><span style="width:${Math.round(((index + 1) / totalSteps) * 100)}%"></span></div>`;
+      <div class="lesson-progress-track" aria-hidden="true"><span style="width:${Math.round(((index + 1) / totalSteps) * 100)}%"></span></div>
+      ${info.lesson.prereq && info.lesson.prereq.length ? `<div class="lesson-prereq">前置：${info.lesson.prereq.map((pid) => lessonInfo[pid] ? lessonInfo[pid].lesson.titleCN : "").filter(Boolean).join("、")}</div>` : ""}`;
 
     let body = "";
     let audioBase = "";
@@ -660,7 +663,7 @@
         }
         return `
           <a class="lesson-tile ${status.cls}" href="#/lesson/${info.id}/${stepForHref}" data-lesson-tile="${info.id}">
-            <span class="lesson-tile-top"><span class="lesson-no">${pad(info.number)}</span><span class="lesson-status">${status.label}</span></span>
+            <span class="lesson-tile-top"><span class="lesson-no">${pad(info.number)}</span><span class="lesson-tile-tags"><span class="lesson-status">${status.label}</span><span class="lesson-level lesson-level--${esc(LEVEL_KEY[info.lesson.level] || "basic")}">${esc(info.lesson.level)}</span></span></span>
             <strong class="lesson-title">${esc(info.lesson.titleCN)}</strong>
             <span class="lesson-title-en">${esc(info.lesson.titleEN)}</span>
             <span class="lesson-tile-foot"><span>${course.meta.lessonMinutes} 分钟</span><span class="lesson-arrow">→</span></span>
