@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.9.0",
+    "version": "3.10.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -201,7 +201,8 @@ window.COURSE = {
         }
       ],
       "level": "入门",
-      "prereq": []
+      "prereq": [],
+      "sourceCN": "《断层影像解剖学》第一章 入门篇；《影像解剖学》第一章第五节、第八章第二节"
     },
     "density": {
       "titleCN": "CT 成像与窗技术",
@@ -297,7 +298,8 @@ window.COURSE = {
         }
       ],
       "level": "入门",
-      "prereq": []
+      "prereq": [],
+      "sourceCN": "《断层影像解剖学》第一章 图像显示；《影像解剖学》第一章第一节"
     },
     "volume": {
       "titleCN": "断层影像的体数据与多平面重建",
@@ -394,7 +396,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "orientation"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第一章 多平面重组和3D成像；《影像解剖学》第一章第一节"
     },
     "chest-overview": {
       "titleCN": "胸部横断位 CT：胸廓、肺与纵隔",
@@ -490,7 +493,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "orientation"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第六章 胸腔；《影像解剖学》第八章 胸·第二节 横断位CT"
     },
     "two-trees": {
       "titleCN": "肺循环：肺动脉与肺静脉",
@@ -569,7 +573,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "chest-overview"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第六章 心脏及其血液循环、大血管；《影像解剖学》第八章第三节 心脏和大血管"
     },
     "paired-bronchus": {
       "titleCN": "支气管与肺动脉伴行的断层解剖",
@@ -642,7 +647,8 @@ window.COURSE = {
       "prereq": [
         "two-trees",
         "airway-tree"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第六章 支气管；《影像解剖学》第八章第二节 横断位CT"
     },
     "pulmonary-veins": {
       "titleCN": "肺静脉与左心房",
@@ -720,7 +726,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "two-trees"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第六章 心脏及其血液循环、大血管；《影像解剖学》第八章第三节 心脏和大血管"
     },
     "airway-tree": {
       "titleCN": "气管、主支气管与支气管树",
@@ -799,7 +806,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "chest-overview"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第六章 支气管；《影像解剖学》第八章第二节 横断位CT"
     },
     "lobes-pleura": {
       "titleCN": "肺叶、叶间裂与胸膜",
@@ -880,7 +888,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "chest-overview"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第六章 肺、胸膜腔；《影像解剖学》第八章第二节 横断位CT"
     },
     "mediastinum": {
       "titleCN": "纵隔的分区与毗邻",
@@ -957,7 +966,8 @@ window.COURSE = {
       "level": "进阶",
       "prereq": [
         "chest-overview"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第六章 纵隔、大血管；《影像解剖学》第八章第二节 横断位CT"
     },
     "bone-window": {
       "titleCN": "骨窗与骨性结构",
@@ -1040,7 +1050,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "density"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第八章 盆部 骨盆；《影像解剖学》第三章第一节 骨盆（骨窗）"
     },
     "pelvis-bones": {
       "titleCN": "骨盆横断位 CT：髋骨与髋臼",
@@ -1123,7 +1134,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "bone-window"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第八章 盆部 骨盆、第十章 髋；《影像解剖学》第三章第一、二节"
     },
     "brain-mri": {
       "titleCN": "脑 MRI：横断位与 T1 加权",
@@ -1179,7 +1191,8 @@ window.COURSE = {
       "level": "基础",
       "prereq": [
         "orientation"
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第三章 脑；《影像解剖学》第六章 脑"
     },
     "thyroid-us": {
       "titleCN": "超声是怎么看的",
@@ -1232,7 +1245,8 @@ window.COURSE = {
         }
       ],
       "level": "入门",
-      "prereq": []
+      "prereq": [],
+      "sourceCN": "《影像解剖学》第七章 颈·第四节 甲状腺"
     },
     "abdomen-overview": {
       "titleCN": "主要实质器官",
@@ -1291,7 +1305,8 @@ window.COURSE = {
           "cn": "肝在右，脾在左；胃和胰腺在中线附近。",
           "en": "Liver right, spleen left; stomach and pancreas near the midline."
         }
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第七章 腹部；《影像解剖学》第九章 腹部"
     },
     "liver-spleen": {
       "titleCN": "肝与脾",
@@ -1343,7 +1358,8 @@ window.COURSE = {
           "cn": "肝在右上腹，脾在左上腹。",
           "en": "Liver in the right upper abdomen; spleen in the left upper abdomen."
         }
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第七章 腹部 肝、脾；《影像解剖学》第九章 腹部"
     },
     "kidneys-aorta": {
       "titleCN": "双肾与主动脉",
@@ -1401,7 +1417,8 @@ window.COURSE = {
           "cn": "双肾在脊柱两侧；主动脉在中线。",
           "en": "Kidneys flank the spine; the aorta is midline."
         }
-      ]
+      ],
+      "sourceCN": "《断层影像解剖学》第七章 腹部 泌尿系统、腹主动脉；《影像解剖学》第九章 腹部、第十章 泌尿生殖系统"
     }
   }
 };

@@ -85,7 +85,7 @@
   let currentAudioBase = null;
   let currentRoute = { view: "home" };
   let glossaryUI = { query: "", category: "all" };
-  let browseFilter = { region: "all", modality: "all" };
+  let browseFilter = { region: "all", modality: "all", level: "all" };
   let placementState = { answers: {}, submitted: false };
   let viewerState = { plane: "axial", lobe: "none", index: {}, dataset: "chest-ct" };
   const viewerDatasets = { "chest-ct": ctViewer, "brain-mri": mriViewer, "abdomen-ct": abdomenViewer };
@@ -425,7 +425,8 @@
         <div class="step-count">${pad(index + 1)} <span>/ ${pad(totalSteps)}</span></div>
       </div>
       <div class="lesson-progress-track" aria-hidden="true"><span style="width:${Math.round(((index + 1) / totalSteps) * 100)}%"></span></div>
-      ${info.lesson.prereq && info.lesson.prereq.length ? `<div class="lesson-prereq">前置：${info.lesson.prereq.map((pid) => lessonInfo[pid] ? lessonInfo[pid].lesson.titleCN : "").filter(Boolean).join("、")}</div>` : ""}`;
+      ${info.lesson.prereq && info.lesson.prereq.length ? `<div class="lesson-prereq">前置：${info.lesson.prereq.map((pid) => lessonInfo[pid] ? lessonInfo[pid].lesson.titleCN : "").filter(Boolean).join("、")}</div>` : ""}
+      ${info.lesson.sourceCN ? `<div class="lesson-source">教材来源：${esc(info.lesson.sourceCN)}</div>` : ""}`;
 
     let body = "";
     let audioBase = "";
@@ -595,6 +596,7 @@
     const regionButtons = [browseChip("region", "all", "全部"), ...regions.map((r) => browseChip("region", r, r))].join("");
     const modalityButtons = [browseChip("modality", "all", "全部"), ...modalities.map((m) => browseChip("modality", m, m))].join("");
     const planned = PLANNED_MODALITIES.map((m) => `<button class="browse-chip is-planned" type="button" disabled>${esc(m)} <small>待加入</small></button>`).join("");
+    const levelButtons = [browseChip("level", "all", "全部"), browseChip("level", "入门", "入门"), browseChip("level", "基础", "基础"), browseChip("level", "进阶", "进阶")].join("");
     return `
       <section class="browse-panel" id="browse-path" aria-labelledby="browse-title">
         <div class="browse-head">
@@ -604,6 +606,7 @@
         </div>
         <div class="browse-row"><span class="browse-label">部位 / 主题</span><div class="browse-chips" role="group" aria-label="按部位或主题筛选">${regionButtons}</div></div>
         <div class="browse-row"><span class="browse-label">影像方式</span><div class="browse-chips" role="group" aria-label="按影像方式筛选">${modalityButtons}${planned}</div></div>
+        <div class="browse-row"><span class="browse-label">难度</span><div class="browse-chips" role="group" aria-label="按难度筛选">${levelButtons}</div></div>
         <div class="browse-foot">
           <p class="browse-count" aria-live="polite" data-browse-count>显示 ${orderedLessons.length} / ${orderedLessons.length} 课</p>
           <a class="placement-link" href="#/placement">不确定从哪开始？做 8 道分诊小测 <span>Placement check</span> →</a>
@@ -615,10 +618,16 @@
     const cards = [...app.querySelectorAll(".module-card")];
     let shown = 0;
     for (const card of cards) {
-      const match = (browseFilter.region === "all" || card.dataset.region === browseFilter.region)
+      const moduleMatch = (browseFilter.region === "all" || card.dataset.region === browseFilter.region)
         && (browseFilter.modality === "all" || card.dataset.modality === browseFilter.modality);
-      card.hidden = !match;
-      if (match) shown += card.querySelectorAll(".lesson-tile").length;
+      let visibleTiles = 0;
+      for (const tile of card.querySelectorAll(".lesson-tile")) {
+        const levelMatch = browseFilter.level === "all" || tile.dataset.level === browseFilter.level;
+        tile.hidden = !(moduleMatch && levelMatch);
+        if (moduleMatch && levelMatch) visibleTiles += 1;
+      }
+      card.hidden = visibleTiles === 0;
+      shown += visibleTiles;
     }
     const count = app.querySelector("[data-browse-count]");
     if (count) count.textContent = `显示 ${shown} / ${orderedLessons.length} 课`;
@@ -629,6 +638,11 @@
     });
     app.querySelectorAll("[data-browse-modality]").forEach((button) => {
       const active = button.dataset.browseModality === browseFilter.modality;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    app.querySelectorAll("[data-browse-level]").forEach((button) => {
+      const active = button.dataset.browseLevel === browseFilter.level;
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
@@ -673,7 +687,7 @@
           stepForHref = Math.min(Number(state.lastStep) || 0, info.lesson.steps.length + 1);
         }
         return `
-          <a class="lesson-tile ${status.cls}" href="#/lesson/${info.id}/${stepForHref}" data-lesson-tile="${info.id}">
+          <a class="lesson-tile ${status.cls}" href="#/lesson/${info.id}/${stepForHref}" data-lesson-tile="${info.id}" data-level="${esc(info.lesson.level)}">
             <span class="lesson-tile-top"><span class="lesson-no">${pad(info.number)}</span><span class="lesson-tile-tags"><span class="lesson-status">${status.label}</span><span class="lesson-level lesson-level--${esc(LEVEL_KEY[info.lesson.level] || "basic")}">${esc(info.lesson.level)}</span></span></span>
             <strong class="lesson-title">${esc(info.lesson.titleCN)}</strong>
             <span class="lesson-title-en">${esc(info.lesson.titleEN)}</span>
@@ -1320,6 +1334,13 @@
       browseFilter.modality = browseModality.dataset.browseModality || "all";
       applyBrowseFilter();
       browseModality.focus({ preventScroll: true });
+      return;
+    }
+    const browseLevel = target.closest("[data-browse-level]");
+    if (browseLevel) {
+      browseFilter.level = browseLevel.dataset.browseLevel || "all";
+      applyBrowseFilter();
+      browseLevel.focus({ preventScroll: true });
       return;
     }
 
