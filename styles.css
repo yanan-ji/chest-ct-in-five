@@ -2130,3 +2130,5 @@ body { font-size: 17px; }
 /* v3.10: textbook source line and level-filtered hidden tiles. */
 .lesson-tile[hidden] { display: none !important; }
 .lesson-source { margin: 6px 4px 2px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+.module-card[data-accent="navy"] { --mod:#34568b; --mod-soft:#dbe4f0; --mod-ink:#23406a; }

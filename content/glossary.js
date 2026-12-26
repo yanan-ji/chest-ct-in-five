@@ -24,6 +24,11 @@ window.GLOSSARY = {
       "id": "abdomen",
       "cn": "腹部解剖",
       "en": "Abdominal anatomy"
+    },
+    {
+      "id": "headneck",
+      "cn": "头颈解剖",
+      "en": "Head & neck anatomy"
     }
   ],
   "terms": [
@@ -370,6 +375,62 @@ window.GLOSSARY = {
       "en": "Inferior vena cava (IVC)",
       "defCN": "回收下半身血液的大静脉，在主动脉右侧上行。",
       "defEN": "The large vein returning blood from the lower body, ascending right of the aorta."
+    },
+    {
+      "id": "brain",
+      "category": "headneck",
+      "cn": "脑",
+      "en": "Brain",
+      "defCN": "颅腔内由颅骨包绕的中枢神经结构。",
+      "defEN": "The central nervous structure enclosed by the skull."
+    },
+    {
+      "id": "skull",
+      "category": "headneck",
+      "cn": "颅骨",
+      "en": "Skull",
+      "defCN": "包绕并保护脑的骨性结构。",
+      "defEN": "The bony structure that encloses and protects the brain."
+    },
+    {
+      "id": "thyroid",
+      "category": "headneck",
+      "cn": "甲状腺",
+      "en": "Thyroid",
+      "defCN": "颈部前方的内分泌腺，位于气管两侧。",
+      "defEN": "An endocrine gland anterior in the neck, on either side of the trachea."
+    },
+    {
+      "id": "esophagus",
+      "category": "headneck",
+      "cn": "食管",
+      "en": "Esophagus",
+      "defCN": "连接咽和胃的肌性管道，位于气管后方。",
+      "defEN": "The muscular tube from the pharynx to the stomach, behind the trachea."
+    },
+    {
+      "id": "carotid-artery",
+      "category": "headneck",
+      "cn": "颈动脉",
+      "en": "Carotid artery",
+      "defCN": "颈部两侧的主要供血动脉。",
+      "defEN": "The major arteries on either side of the neck."
+    },
+    {
+      "id": "spinal-cord",
+      "category": "headneck",
+      "cn": "脊髓",
+      "en": "Spinal cord",
+      "defCN": "位于椎管内的中枢神经结构。",
+      "defEN": "The central nervous structure within the spinal canal."
+    },
+    {
+      "id": "cervical-vertebrae",
+      "category": "headneck",
+      "cn": "颈椎",
+      "en": "Cervical vertebrae",
+      "defCN": "颈部的椎骨，构成颈椎。",
+      "defEN": "The vertebrae of the neck."
     }
   ]
 };

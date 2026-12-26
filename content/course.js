@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.11.0",
+    "version": "3.12.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -102,6 +102,22 @@ window.COURSE = {
         "abdomen-overview",
         "liver-spleen",
         "kidneys-aorta"
+      ]
+    },
+    {
+      "id": "neck-ct",
+      "no": "07",
+      "titleCN": "头颈 · CT",
+      "titleEN": "HEAD & NECK · CT",
+      "blurbCN": "认识脑、颅骨、甲状腺、气管和颈动脉。",
+      "blurbEN": "Brain, skull, thyroid, trachea and carotid arteries.",
+      "accent": "navy",
+      "region": "头颈",
+      "modality": "CT",
+      "lessons": [
+        "head-brain-skull",
+        "thyroid-trachea-esophagus",
+        "carotid-vertebrae"
       ]
     }
   ],
@@ -1419,6 +1435,174 @@ window.COURSE = {
         }
       ],
       "sourceCN": "《断层影像解剖学》第七章 腹部 泌尿系统、腹主动脉；《影像解剖学》第九章 腹部、第十章 泌尿生殖系统"
+    },
+    "head-brain-skull": {
+      "titleCN": "脑与颅骨",
+      "titleEN": "Brain and skull",
+      "blurbCN": "脑位于颅腔内，由颅骨包绕。",
+      "blurbEN": "The brain lies within the cranial cavity, enclosed by the skull.",
+      "steps": [
+        {
+          "kicker": "头部 · HEAD",
+          "art": "head-brain-skull-axial",
+          "artTone": "soft",
+          "artLabelCN": "真实 CT · 结构标注",
+          "artLabelEN": "TotalSegmentator · CC BY 4.0",
+          "alt": "头颈 CT 轴位，彩色标注脑和颅骨。",
+          "titleCN": "脑与颅骨",
+          "titleEN": "Brain and skull",
+          "detailCN": "脑位于颅腔内，由颅骨包绕。",
+          "detailEN": "The brain lies within the cranial cavity, enclosed by the skull.",
+          "noteCN": "CT 上颅骨高密度、较亮；脑实质为软组织密度。",
+          "noteEN": "On CT the skull is dense and bright; brain tissue is soft-tissue density.",
+          "terms": [
+            "brain",
+            "skull"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "颅骨包绕的主要结构是？",
+        "questionEN": "颅骨包绕的主要结构是？",
+        "options": [
+          {
+            "cn": "脑",
+            "en": "Brain",
+            "correct": true
+          },
+          {
+            "cn": "甲状腺",
+            "en": "Thyroid",
+            "correct": false
+          },
+          {
+            "cn": "气管",
+            "en": "Trachea",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，颅骨包绕的是脑。",
+        "correctEN": "Yes — the skull encloses the brain.",
+        "wrongCN": "再想想：颅骨保护的是脑。",
+        "wrongEN": "The skull protects the brain."
+      },
+      "takeaways": [
+        {
+          "cn": "脑在颅腔内，由颅骨包绕。",
+          "en": "The brain lies in the cranial cavity, enclosed by the skull."
+        }
+      ]
+    },
+    "thyroid-trachea-esophagus": {
+      "titleCN": "甲状腺、气管与食管",
+      "titleEN": "Thyroid, trachea and esophagus",
+      "blurbCN": "甲状腺位于气管两侧前方；气管在食管前方。",
+      "blurbEN": "The thyroid lies anterolateral to the trachea; the trachea is anterior to the esophagus.",
+      "steps": [
+        {
+          "kicker": "颈部 · NECK",
+          "art": "thyroid-trachea-axial",
+          "artTone": "soft",
+          "artLabelCN": "真实 CT · 结构标注",
+          "artLabelEN": "TotalSegmentator · CC BY 4.0",
+          "alt": "头颈 CT 轴位，彩色标注甲状腺、气管和食管。",
+          "titleCN": "甲状腺、气管与食管",
+          "titleEN": "Thyroid, trachea and esophagus",
+          "detailCN": "甲状腺位于气管两侧前方；气管在食管前方。",
+          "detailEN": "The thyroid lies anterolateral to the trachea; the trachea is anterior to the esophagus.",
+          "noteCN": "气管内是空气，CT 上呈黑色管腔。",
+          "noteEN": "The trachea contains air and appears as a dark lumen on CT.",
+          "terms": [
+            "thyroid",
+            "trachea",
+            "esophagus"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "气管相对食管的位置是？",
+        "questionEN": "气管相对食管的位置是？",
+        "options": [
+          {
+            "cn": "前方",
+            "en": "Anterior",
+            "correct": true
+          },
+          {
+            "cn": "后方",
+            "en": "Posterior",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，气管在食管前方。",
+        "correctEN": "Yes — the trachea is anterior to the esophagus.",
+        "wrongCN": "再想想：气管在前，食管在后。",
+        "wrongEN": "The trachea is anterior, the esophagus posterior."
+      },
+      "takeaways": [
+        {
+          "cn": "甲状腺在气管两侧；气管在食管前方。",
+          "en": "Thyroid beside the trachea; trachea anterior to the esophagus."
+        }
+      ]
+    },
+    "carotid-vertebrae": {
+      "titleCN": "颈动脉与颈椎",
+      "titleEN": "Carotid arteries and cervical spine",
+      "blurbCN": "颈动脉位于颈椎两侧前方；脊髓在椎管内。",
+      "blurbEN": "The carotid arteries lie anterolateral to the cervical spine; the spinal cord is within the spinal canal.",
+      "steps": [
+        {
+          "kicker": "颈部 · NECK",
+          "art": "carotid-vertebrae-axial",
+          "artTone": "soft",
+          "artLabelCN": "真实 CT · 结构标注",
+          "artLabelEN": "TotalSegmentator · CC BY 4.0",
+          "alt": "头颈 CT 轴位，彩色标注颈动脉和颈椎。",
+          "titleCN": "颈动脉与颈椎",
+          "titleEN": "Carotid arteries and cervical spine",
+          "detailCN": "颈动脉位于颈椎两侧前方；脊髓在椎管内。",
+          "detailEN": "The carotid arteries lie anterolateral to the cervical spine; the spinal cord is within the spinal canal.",
+          "noteCN": "椎体在前，脊髓在后。",
+          "noteEN": "The vertebral body is anterior; the spinal cord is posterior.",
+          "terms": [
+            "carotid-artery",
+            "spinal-cord",
+            "cervical-vertebrae"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "颈动脉大致位于颈椎的哪一侧？",
+        "questionEN": "颈动脉大致位于颈椎的哪一侧？",
+        "options": [
+          {
+            "cn": "两侧前方",
+            "en": "Anterolateral",
+            "correct": true
+          },
+          {
+            "cn": "正后方",
+            "en": "Directly posterior",
+            "correct": false
+          },
+          {
+            "cn": "下方",
+            "en": "Inferior",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，颈动脉位于颈椎两侧前方。",
+        "correctEN": "Yes — the carotid arteries are anterolateral to the cervical spine.",
+        "wrongCN": "再想想：颈动脉在颈椎两侧前方。",
+        "wrongEN": "The carotids are anterolateral to the cervical spine."
+      },
+      "takeaways": [
+        {
+          "cn": "颈动脉在颈椎两侧前方；脊髓在椎管内。",
+          "en": "Carotid arteries anterolateral to the spine; spinal cord within the canal."
+        }
+      ]
     }
   }
 };

@@ -214,7 +214,10 @@
     "thyroid-ultrasound": "assets/ultrasound/thyroid-nevit-ccbysa30.jpg",
     "abdomen-overview-axial": "assets/abdomen-lessons/abdomen-overview-axial.webp",
     "liver-spleen-axial": "assets/abdomen-lessons/liver-spleen-axial.webp",
-    "kidneys-vessels-coronal": "assets/abdomen-lessons/kidneys-vessels-coronal.webp"
+    "kidneys-vessels-coronal": "assets/abdomen-lessons/kidneys-vessels-coronal.webp",
+    "head-brain-skull-axial": "assets/neck-lessons/head-brain-skull-axial.webp",
+    "thyroid-trachea-axial": "assets/neck-lessons/thyroid-trachea-axial.webp",
+    "carotid-vertebrae-axial": "assets/neck-lessons/carotid-vertebrae-axial.webp"
   };
 
   function artSrc(art) {
