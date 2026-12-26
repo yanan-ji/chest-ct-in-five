@@ -19,6 +19,11 @@ window.GLOSSARY = {
       "id": "pelvis",
       "cn": "骨盆解剖",
       "en": "Pelvis anatomy"
+    },
+    {
+      "id": "abdomen",
+      "cn": "腹部解剖",
+      "en": "Abdominal anatomy"
     }
   ],
   "terms": [
@@ -309,6 +314,62 @@ window.GLOSSARY = {
       "en": "pneumothorax",
       "defCN": "胸膜腔内出现气体，肺可受压。",
       "defEN": "Air in the pleural space; the lung may be compressed."
+    },
+    {
+      "id": "liver",
+      "category": "abdomen",
+      "cn": "肝",
+      "en": "Liver",
+      "defCN": "右上腹最大的实质器官，负责代谢等多种功能。",
+      "defEN": "The largest solid organ in the right upper abdomen."
+    },
+    {
+      "id": "spleen",
+      "category": "abdomen",
+      "cn": "脾",
+      "en": "Spleen",
+      "defCN": "左上腹的实质器官，属淋巴系统。",
+      "defEN": "A solid organ in the left upper abdomen, part of the lymphatic system."
+    },
+    {
+      "id": "kidney",
+      "category": "abdomen",
+      "cn": "肾",
+      "en": "Kidney",
+      "defCN": "脊柱两侧成对的腹膜后器官，产生尿液。",
+      "defEN": "Paired retroperitoneal organs on either side of the spine."
+    },
+    {
+      "id": "stomach",
+      "category": "abdomen",
+      "cn": "胃",
+      "en": "Stomach",
+      "defCN": "上腹部的空腔器官，位于中线偏左。",
+      "defEN": "A hollow upper-abdominal organ, slightly left of midline."
+    },
+    {
+      "id": "pancreas",
+      "category": "abdomen",
+      "cn": "胰腺",
+      "en": "Pancreas",
+      "defCN": "横跨中线的腹膜后腺体。",
+      "defEN": "A retroperitoneal gland crossing the midline."
+    },
+    {
+      "id": "aorta",
+      "category": "abdomen",
+      "cn": "主动脉",
+      "en": "Aorta",
+      "defCN": "人体最大的动脉，在腹部沿中线前方下降。",
+      "defEN": "The largest artery, descending anteriorly along the abdominal midline."
+    },
+    {
+      "id": "inferior-vena-cava",
+      "category": "abdomen",
+      "cn": "下腔静脉",
+      "en": "Inferior vena cava (IVC)",
+      "defCN": "回收下半身血液的大静脉，在主动脉右侧上行。",
+      "defEN": "The large vein returning blood from the lower body, ascending right of the aorta."
     }
   ]
 };

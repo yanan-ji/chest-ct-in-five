@@ -2124,3 +2124,5 @@ body { font-size: 17px; }
 .lesson-level--basic { color: #5a6b33; border-color: rgba(140, 160, 80, .55); }
 .lesson-level--advanced { color: #944733; border-color: rgba(200, 100, 75, .55); }
 .lesson-prereq { margin: 9px 4px 2px; color: var(--muted); font-size: 11px; line-height: 1.4; }
+
+.module-card[data-accent="teal"] { --mod:#2f7f8f; --mod-soft:#d9ecef; --mod-ink:#1d5a66; }

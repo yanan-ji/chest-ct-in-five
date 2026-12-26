@@ -210,7 +210,10 @@
     "heart-anatomy-exterior": "assets/anatomy/heart-anterior-exterior.webp",
     "heart-posterior-pulmonary-veins": "assets/anatomy/heart-posterior-pulmonary-veins.webp",
     "brain-t1-regions": "assets/mri/brain-t1-regions.png",
-    "thyroid-ultrasound": "assets/ultrasound/thyroid-nevit-ccbysa30.jpg"
+    "thyroid-ultrasound": "assets/ultrasound/thyroid-nevit-ccbysa30.jpg",
+    "abdomen-overview-axial": "assets/abdomen-lessons/abdomen-overview-axial.webp",
+    "liver-spleen-axial": "assets/abdomen-lessons/liver-spleen-axial.webp",
+    "kidneys-vessels-coronal": "assets/abdomen-lessons/kidneys-vessels-coronal.webp"
   };
 
   function artSrc(art) {

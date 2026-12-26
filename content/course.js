@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.8.0",
+    "version": "3.9.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -86,6 +86,22 @@ window.COURSE = {
       "modality": "超声",
       "lessons": [
         "thyroid-us"
+      ]
+    },
+    {
+      "id": "abdomen-ct",
+      "no": "06",
+      "titleCN": "腹部 · CT",
+      "titleEN": "ABDOMEN · CT",
+      "blurbCN": "横断位与冠状位认识肝、脾、胃、胰腺和双肾。",
+      "blurbEN": "Liver, spleen, stomach, pancreas and kidneys on CT.",
+      "accent": "teal",
+      "region": "腹部",
+      "modality": "CT",
+      "lessons": [
+        "abdomen-overview",
+        "liver-spleen",
+        "kidneys-aorta"
       ]
     }
   ],
@@ -1217,6 +1233,175 @@ window.COURSE = {
       ],
       "level": "入门",
       "prereq": []
+    },
+    "abdomen-overview": {
+      "titleCN": "主要实质器官",
+      "titleEN": "Major solid organs",
+      "blurbCN": "肝在右侧，脾在左侧；胃和胰腺在中线附近。",
+      "blurbEN": "The liver is on the right, the spleen on the left; the stomach and pancreas are near the midline.",
+      "steps": [
+        {
+          "kicker": "腹部 · ABDOMEN",
+          "art": "abdomen-overview-axial",
+          "artTone": "soft",
+          "artLabelCN": "真实 CT · 器官标注",
+          "artLabelEN": "TotalSegmentator · CC BY 4.0",
+          "alt": "腹部 CT 横断位，彩色标注肝、脾、胃和胰腺。",
+          "titleCN": "主要实质器官",
+          "titleEN": "Major solid organs",
+          "detailCN": "肝在右侧，脾在左侧；胃和胰腺在中线附近。",
+          "detailEN": "The liver is on the right, the spleen on the left; the stomach and pancreas are near the midline.",
+          "noteCN": "颜色来自公开分割标签，只用来提示位置。",
+          "noteEN": "The colours come from public segmentation labels and only mark location.",
+          "terms": [
+            "liver",
+            "spleen",
+            "stomach",
+            "pancreas"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "脾通常位于腹部的哪一侧？",
+        "questionEN": "脾通常位于腹部的哪一侧？",
+        "options": [
+          {
+            "cn": "左侧",
+            "en": "Left",
+            "correct": true
+          },
+          {
+            "cn": "右侧",
+            "en": "Right",
+            "correct": false
+          },
+          {
+            "cn": "后方",
+            "en": "Posterior",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，脾在左上腹。",
+        "correctEN": "Yes — the spleen is in the left upper abdomen.",
+        "wrongCN": "再想想：肝在右，脾在左。",
+        "wrongEN": "On CT, the liver is on the right and the spleen on the left."
+      },
+      "takeaways": [
+        {
+          "cn": "肝在右，脾在左；胃和胰腺在中线附近。",
+          "en": "Liver right, spleen left; stomach and pancreas near the midline."
+        }
+      ]
+    },
+    "liver-spleen": {
+      "titleCN": "肝与脾",
+      "titleEN": "Liver and spleen",
+      "blurbCN": "肝占据右上腹，是最大的实质器官；脾在左上腹后方。",
+      "blurbEN": "The liver occupies the right upper abdomen and is the largest solid organ; the spleen is posterior in the left upper abdomen.",
+      "steps": [
+        {
+          "kicker": "实质器官 · SOLID ORGANS",
+          "art": "liver-spleen-axial",
+          "artTone": "soft",
+          "artLabelCN": "真实 CT · 器官标注",
+          "artLabelEN": "TotalSegmentator · CC BY 4.0",
+          "alt": "腹部 CT 横断位，彩色标注肝和脾。",
+          "titleCN": "肝与脾",
+          "titleEN": "Liver and spleen",
+          "detailCN": "肝占据右上腹，是最大的实质器官；脾在左上腹后方。",
+          "detailEN": "The liver occupies the right upper abdomen and is the largest solid organ; the spleen is posterior in the left upper abdomen.",
+          "noteCN": "两者都在横膈下方。",
+          "noteEN": "Both lie below the diaphragm.",
+          "terms": [
+            "liver",
+            "spleen"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "肝主要位于右上腹还是左上腹？",
+        "questionEN": "肝主要位于右上腹还是左上腹？",
+        "options": [
+          {
+            "cn": "右上腹",
+            "en": "Right upper abdomen",
+            "correct": true
+          },
+          {
+            "cn": "左上腹",
+            "en": "Left upper abdomen",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，肝在右上腹。",
+        "correctEN": "Yes — the liver is in the right upper abdomen.",
+        "wrongCN": "再想想：肝在右，脾在左。",
+        "wrongEN": "The liver is on the right; the spleen on the left."
+      },
+      "takeaways": [
+        {
+          "cn": "肝在右上腹，脾在左上腹。",
+          "en": "Liver in the right upper abdomen; spleen in the left upper abdomen."
+        }
+      ]
+    },
+    "kidneys-aorta": {
+      "titleCN": "双肾与主动脉",
+      "titleEN": "Kidneys and aorta",
+      "blurbCN": "左右肾位于脊柱两侧，主动脉在中线前方下降。",
+      "blurbEN": "The kidneys lie on either side of the spine; the aorta descends anteriorly in the midline.",
+      "steps": [
+        {
+          "kicker": "腹膜后 · RETROPERITONEAL",
+          "art": "kidneys-vessels-coronal",
+          "artTone": "soft",
+          "artLabelCN": "真实 CT · 器官标注",
+          "artLabelEN": "TotalSegmentator · CC BY 4.0",
+          "alt": "腹部 CT 冠状位，彩色标注双肾和主动脉。",
+          "titleCN": "双肾与主动脉",
+          "titleEN": "Kidneys and aorta",
+          "detailCN": "左右肾位于脊柱两侧，主动脉在中线前方下降。",
+          "detailEN": "The kidneys lie on either side of the spine; the aorta descends anteriorly in the midline.",
+          "noteCN": "肾在腹膜后，不在腹腔内。",
+          "noteEN": "The kidneys are retroperitoneal, not intraperitoneal.",
+          "terms": [
+            "kidney",
+            "aorta",
+            "inferior-vena-cava"
+          ]
+        }
+      ],
+      "quiz": {
+        "questionCN": "双肾相对脊柱的位置是？",
+        "questionEN": "双肾相对脊柱的位置是？",
+        "options": [
+          {
+            "cn": "两侧",
+            "en": "On either side",
+            "correct": true
+          },
+          {
+            "cn": "前方",
+            "en": "Anterior",
+            "correct": false
+          },
+          {
+            "cn": "后方",
+            "en": "Posterior",
+            "correct": false
+          }
+        ],
+        "correctCN": "对，双肾在脊柱两侧。",
+        "correctEN": "Yes — the kidneys are on either side of the spine.",
+        "wrongCN": "再想想：肾在脊柱两侧，主动脉在中线。",
+        "wrongEN": "The kidneys flank the spine; the aorta is midline."
+      },
+      "takeaways": [
+        {
+          "cn": "双肾在脊柱两侧；主动脉在中线。",
+          "en": "Kidneys flank the spine; the aorta is midline."
+        }
+      ]
     }
   }
 };
