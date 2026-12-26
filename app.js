@@ -6,6 +6,7 @@
   const ctViewer = window.CT_VIEWER;
   const mriViewer = window.MRI_VIEWER || null;
   const abdomenViewer = window.ABDOMEN_VIEWER || null;
+  const neckViewer = window.NECK_VIEWER || null;
   const ctAnnotations = window.CT_ANNOTATIONS || {};
   const placement = window.PLACEMENT || { titleCN: "分诊小测", titleEN: "Placement check", introCN: "", introEN: "", questions: [] };
   if (!course || !glossary || !ctViewer) return;
@@ -88,7 +89,7 @@
   let browseFilter = { region: "all", modality: "all", level: "all" };
   let placementState = { answers: {}, submitted: false };
   let viewerState = { plane: "axial", lobe: "none", index: {}, dataset: "chest-ct" };
-  const viewerDatasets = { "chest-ct": ctViewer, "brain-mri": mriViewer, "abdomen-ct": abdomenViewer };
+  const viewerDatasets = { "chest-ct": ctViewer, "brain-mri": mriViewer, "abdomen-ct": abdomenViewer, "neck-ct": neckViewer };
   const viewerPreloaded = new Set();
   const viewerLessonIds = new Set([
     "orientation", "density", "volume", "chest-overview",
@@ -1126,6 +1127,7 @@
     const modalityTabs = `
           <div class="viewer-modality" role="group" aria-label="部位与影像方式">
             ${datasetTab("chest-ct", "胸部 CT", true)}
+            ${datasetTab("neck-ct", "头颈 CT", Boolean(neckViewer))}
             ${datasetTab("abdomen-ct", "腹部 CT", Boolean(abdomenViewer))}
             ${datasetTab("brain-mri", "脑 MRI", Boolean(mriViewer))}
             ${datasetTab("us", "超声", false)}
@@ -1156,7 +1158,9 @@
       ? `<a class="viewer-source-link" href="#/lesson/brain-mri/0">先学“脑 MRI” →</a>`
       : viewerState.dataset === "chest-ct"
         ? `<a class="viewer-source-link" href="#/lesson/lobes-pleura/0">先学“肺叶与胸膜” →</a>`
-        : `<span class="viewer-source-note">腹部课程待加入</span>`;
+        : viewerState.dataset === "abdomen-ct"
+          ? `<span class="viewer-source-note">腹部课程待加入</span>`
+          : `<span class="viewer-source-note">头颈课程待加入</span>`;
 
     app.innerHTML = `
       <div class="viewer-view">
