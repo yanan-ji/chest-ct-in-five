@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.3.0",
+    "version": "3.4.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -479,8 +479,8 @@ window.COURSE = {
         },
         {
           "kicker": "两条路线 · TWO ROUTES",
-          "art": "two-trees",
-          "alt": "蓝色肺动脉和珊瑚色肺静脉在肺内走向不同。",
+          "art": "heart-posterior-pulmonary-veins",
+          "alt": "心脏后面观的医学插图：左、右肺动脉与肺静脉分别标注在心脏后方；用于区分两条循环路线。",
           "titleCN": "两棵树，各有各的路线",
           "titleEN": "Two trees, two different routes.",
           "detailCN": "肺动脉跟着支气管分支；肺静脉走另一条路，回到左心房。",
@@ -490,7 +490,10 @@ window.COURSE = {
           "terms": [
             "pulmonary-artery",
             "pulmonary-vein"
-          ]
+          ],
+          "artTone": "soft",
+          "artLabelCN": "真实解剖插图 · 心脏后面观",
+          "artLabelEN": "BruceBlaus · CC BY 3.0"
         }
       ],
       "quiz": {
@@ -533,8 +536,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "伴行 · TRAVEL TOGETHER",
-          "art": "paired-bronchus",
-          "alt": "一条支气管和一条蓝色的肺动脉并行分支，二者用虚线圈出。",
+          "art": "ct-pair",
+          "alt": "胸部 CT 轴位：黄色虚线圈标出支气管，蓝色实线圈标出伴行的肺动脉。",
           "titleCN": "肺动脉跟着支气管走",
           "titleEN": "Pulmonary arteries travel with the bronchi.",
           "detailCN": "在肺里，肺动脉和支气管常常成对出现。",
@@ -544,7 +547,10 @@ window.COURSE = {
           "terms": [
             "bronchus",
             "pulmonary-artery"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 支气管与肺动脉",
+          "artLabelEN": "real CT · bronchus and artery"
         },
         {
           "kicker": "真实 CT · LOOK",
@@ -672,8 +678,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "分叉 · CARINA",
-          "art": "airway-tree",
-          "alt": "气管在隆突处分成左右主支气管，再向两侧分支。",
+          "art": "ct-orientation-axial",
+          "alt": "胸部 CT 横断位（隆突附近）：中央气道在该层面分成左、右主支气管。",
           "titleCN": "气管在隆突分叉",
           "titleEN": "The trachea divides at the carina.",
           "detailCN": "气管分成左、右主支气管；分叉处叫隆突 carina。",
@@ -684,12 +690,15 @@ window.COURSE = {
             "trachea",
             "carina",
             "main-bronchus"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 隆突层面",
+          "artLabelEN": "real CT · carina level"
         },
         {
           "kicker": "支气管树 · BRONCHIAL TREE",
-          "art": "airway-tree",
-          "alt": "从主支气管到叶、段支气管的树状分支示意。",
+          "art": "ct-chest-coronal",
+          "alt": "胸部 CT 冠状位：中央气道与两侧肺野；支气管向肺内分支。",
           "titleCN": "支气管越分越细",
           "titleEN": "The bronchial tree keeps branching.",
           "detailCN": "主支气管 → 叶支气管 → 段支气管，像一棵树。",
@@ -698,7 +707,10 @@ window.COURSE = {
           "noteEN": "Pulmonary arteries branch along this tree.",
           "terms": [
             "bronchial-tree"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 冠状位",
+          "artLabelEN": "real CT · coronal"
         }
       ],
       "quiz": {
@@ -741,8 +753,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "肺叶 · LOBES",
-          "art": "lobes-pleura",
-          "alt": "肺的冠状位示意：右肺三叶、左肺两叶，标出叶间裂和胸膜。",
+          "art": "ct-volume-segmentation",
+          "alt": "胸部 CT 横断位叠加公开肺叶标注：不同颜色标出各肺叶。",
           "titleCN": "右肺三叶，左肺两叶",
           "titleEN": "Right lung: three lobes. Left lung: two.",
           "detailCN": "右肺：上、中、下叶；左肺：上、下叶，左肺上叶还包含舌叶。",
@@ -752,12 +764,15 @@ window.COURSE = {
           "terms": [
             "lobe",
             "fissure"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 肺叶标注",
+          "artLabelEN": "real CT · lobe labels"
         },
         {
           "kicker": "胸膜 · PLEURA",
-          "art": "lobes-pleura",
-          "alt": "肺表面和胸壁内侧的胸膜双线，以及两侧肺叶的叶间裂。",
+          "art": "ct-chest-coronal",
+          "alt": "胸部 CT 冠状位：两肺与中央纵隔；肺表面与胸壁相邻。",
           "titleCN": "叶间裂分开肺叶，胸膜包住肺",
           "titleEN": "Fissures separate lobes; pleura wraps the lung.",
           "detailCN": "脏层胸膜贴在肺表面，壁层胸膜贴在胸壁内侧；中间是胸膜腔。",
@@ -769,7 +784,10 @@ window.COURSE = {
             "pleural-cavity",
             "pleural-effusion",
             "pneumothorax"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 冠状位",
+          "artLabelEN": "real CT · coronal"
         }
       ],
       "quiz": {
@@ -812,8 +830,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "纵隔 · MEDIASTINUM",
-          "art": "mediastinum",
-          "alt": "纵隔轴位示意，标出升主动脉、肺动脉干、上腔静脉、气管、食管和降主动脉。",
+          "art": "ct-chest-zones",
+          "alt": "胸部 CT 横断位，五个数字标出胸壁、胸膜、肺、纵隔和气道；纵隔位于两肺之间。",
           "titleCN": "纵隔在两肺之间",
           "titleEN": "The mediastinum sits between the lungs.",
           "detailCN": "里面有心脏、大血管、气管、食管和淋巴结。",
@@ -822,12 +840,15 @@ window.COURSE = {
           "noteEN": "Knowing what sits next to what matters more than memorizing every name.",
           "terms": [
             "mediastinum"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 五个区域",
+          "artLabelEN": "real CT · five zones"
         },
         {
           "kicker": "相对位置 · NEIGHBORS",
-          "art": "mediastinum",
-          "alt": "纵隔大血管的相对位置：升主动脉在前，降主动脉在左后，上腔静脉在右前，肺动脉干在左前。",
+          "art": "ct-chest-structures",
+          "alt": "胸部 CT 横断位叠加公开结构标注：心脏、主动脉、气道和肺静脉用不同颜色显示。",
           "titleCN": "大血管先记相对位置",
           "titleEN": "Learn great vessels by their neighbors.",
           "detailCN": "升主动脉在前；降主动脉在左后；上腔静脉在右前；肺动脉干在左前。",
@@ -836,7 +857,10 @@ window.COURSE = {
           "noteEN": "The esophagus lies behind the trachea.",
           "terms": [
             "trachea"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 结构标注",
+          "artLabelEN": "real CT · structures"
         }
       ],
       "quiz": {
@@ -879,8 +903,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "窗 · WINDOW",
-          "art": "windows-contrast",
-          "alt": "四个示意面板：肺窗、纵隔窗、平扫和增强。",
+          "art": "ct-density-three-windows",
+          "alt": "同一层胸部 CT 的肺窗、纵隔窗和骨窗对照，来自同一套 CT 数据。",
           "titleCN": "同一张 CT，可以有两种黑白",
           "titleEN": "One CT, two ways of seeing.",
           "detailCN": "肺窗看肺纹理和结节；纵隔窗看心脏、血管和淋巴结。",
@@ -890,7 +914,10 @@ window.COURSE = {
           "terms": [
             "lung-window",
             "mediastinal-window"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 三种窗",
+          "artLabelEN": "real CT · three windows"
         },
         {
           "kicker": "增强 · CONTRAST",
