@@ -765,6 +765,19 @@
     });
   }
 
+  function placementRecommendedLessons() {
+    const wrong = placementWrongQuestions();
+    if (!wrong.length) return [];
+    const needed = new Set();
+    const add = (id) => {
+      if (!lessonInfo[id] || needed.has(id)) return;
+      needed.add(id);
+      (lessonInfo[id].lesson.prereq || []).forEach(add);
+    };
+    wrong.forEach((q) => add(q.lesson));
+    return orderedLessons.filter((info) => needed.has(info.id)).map((info) => info.id);
+  }
+
   function placementResultHtml() {
     if (!placementState.submitted) return "";
     const wrong = placementWrongQuestions();
@@ -781,17 +794,16 @@
           </div>
         </section>`;
     }
-    const byLesson = new Map();
-    for (const q of wrong) if (!byLesson.has(q.lesson)) byLesson.set(q.lesson, q);
-    const items = [...byLesson.entries()].map(([id, q]) => {
+    const path = placementRecommendedLessons();
+    const items = path.map((id) => {
       const info = lessonInfo[id];
-      return `<li><a href="#/lesson/${id}/${q.step}">${esc(info.lesson.titleCN)}</a><span>${esc(q.topicCN)}</span></li>`;
+      return `<li><a href="#/lesson/${id}/0">${esc(info.lesson.titleCN)}</a><span class="lesson-level lesson-level--${esc(LEVEL_KEY[info.lesson.level] || "basic")}">${esc(info.lesson.level)}</span></li>`;
     }).join("");
     return `
       <section class="placement-result" id="placementResult" tabindex="-1" aria-labelledby="placement-result-title">
         <div class="eyebrow">推荐起点</div>
-        <h2 id="placement-result-title">先补这些前置</h2>
-        <p>按照没答对或空着的题，建议先看下面这些内容。其他已经会的部分可以直接跳过。</p>
+        <h2 id="placement-result-title">按这个顺序补</h2>
+        <p>根据没答对或空着的题，连同它们的前置，按学习顺序排好。已经会的部分可以跳过。</p>
         <ol class="placement-recommend-list">${items}</ol>
         <div class="placement-result-actions">
           <a class="ghost-btn" href="#/home">去自选课 <span>Browse</span></a>
