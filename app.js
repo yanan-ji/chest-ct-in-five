@@ -197,7 +197,8 @@
     "ct-chest-zones": "assets/ct-lessons/ct-chest-zones.webp",
     "ct-chest-structures": "assets/ct-lessons/ct-chest-structures.webp",
     "ct-chest-coronal": "assets/ct-lessons/ct-chest-coronal.webp",
-    "heart-anatomy-exterior": "assets/anatomy/heart-anterior-exterior.webp"
+    "heart-anatomy-exterior": "assets/anatomy/heart-anterior-exterior.webp",
+    "heart-posterior-pulmonary-veins": "assets/anatomy/heart-posterior-pulmonary-veins.webp"
   };
 
   function artSrc(art) {

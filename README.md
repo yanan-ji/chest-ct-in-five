@@ -49,8 +49,9 @@
 - 骨盆 CT 图：**MedPelvis3D v4.0.0**，病例 `600001`，CC BY 4.0。
   DOI: 10.5281/zenodo.23290740 ｜ <https://zenodo.org/records/23290740>
 - 前四课真实 CT 图：同样来自 TotalSegmentator-CT-Lite `s1278`（CC BY 4.0）的 CT 与公开 mask；`assets/ct-lessons/` 内有逐图说明。
-- 心脏解剖插画：Patrick J. Lynch，*Heart anterior exterior view*，CC BY 2.5，Wikimedia Commons。
+- 心脏解剖插画：前面观 Patrick J. Lynch，*Heart anterior exterior view*，CC BY 2.5；后面观 BruceBlaus（Blausen Medical），*Blausen 0456 Heart Posterior*，CC BY 3.0。
   <https://commons.wikimedia.org/wiki/File:Heart_anterior_exterior_view.jpg>
+  <https://commons.wikimedia.org/wiki/File:Blausen_0456_Heart_Posterior.png>
 - 其余示意图（`two-trees.svg`、`paired-bronchus.svg`、`left-atrium.svg` 等）为本站原创 SVG，仅作教学示意；部分早期示意已不再用于首屏。
 - 语音：macOS 系统语音 `Tingting` / `Samantha` 合成，供本地学习样片使用。
 

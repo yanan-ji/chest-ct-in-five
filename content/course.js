@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.2.0",
+    "version": "3.3.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -598,22 +598,25 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "回流 · RETURN",
-          "art": "left-atrium",
-          "alt": "简化的心脏正面图：四支珊瑚色肺静脉汇入高亮的左心房。",
+          "art": "heart-posterior-pulmonary-veins",
+          "alt": "心脏后面观的医学插图：左、右肺静脉汇入左心房区域；图上用英文标出肺动脉、主动脉等结构。",
           "titleCN": "肺静脉回到左心房",
           "titleEN": "Pulmonary veins return to the left atrium.",
           "detailCN": "通常有四支主肺静脉，把氧合血送入左心房。",
           "detailEN": "Usually four main pulmonary veins deliver oxygenated blood to the left atrium.",
-          "noteCN": "深橙色区域是左心房。",
-          "noteEN": "The deep coral area is the left atrium.",
+          "noteCN": "图上 “Left / Right pulmonary veins” 是左、右肺静脉；它们从后方汇入左心房。",
+          "noteEN": "The labels “Left / Right pulmonary veins” mark the veins entering the left atrium from behind.",
           "terms": [
             "left-atrium"
-          ]
+          ],
+          "artTone": "soft",
+          "artLabelCN": "真实解剖插图 · 心脏后面观",
+          "artLabelEN": "BruceBlaus · CC BY 3.0"
         },
         {
           "kicker": "不同的路线 · A DIFFERENT ROUTE",
-          "art": "left-atrium",
-          "alt": "肺静脉从两侧肺向中央的左心房汇合。",
+          "art": "heart-posterior-pulmonary-veins",
+          "alt": "心脏后面观的医学插图：左、右肺静脉从两侧肺向中央的左心房区域汇合。",
           "titleCN": "它们不跟着支气管走",
           "titleEN": "They do not follow the bronchi.",
           "detailCN": "肺静脉走行在肺段之间，最后一起回到左心房。",
@@ -623,7 +626,10 @@ window.COURSE = {
           "terms": [
             "pulmonary-vein",
             "left-atrium"
-          ]
+          ],
+          "artTone": "soft",
+          "artLabelCN": "真实解剖插图 · 心脏后面观",
+          "artLabelEN": "BruceBlaus · CC BY 3.0"
         }
       ],
       "quiz": {
