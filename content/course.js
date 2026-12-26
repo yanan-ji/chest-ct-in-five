@@ -1431,7 +1431,7 @@ window.COURSE = {
           "artTone": "soft",
           "artLabelCN": "真实 CT · MIP 投影",
           "artLabelEN": "real CT · MIP projections",
-          "alt": "一张骨盆 CT 的三个方向投影，上面标着 57 个红色 landmark 点。",
+          "alt": "一张骨盆 CT 的冠状和轴位投影，上面标着 57 个红色 landmark 点。",
           "titleCN": "landmark 是可重复的解剖点",
           "titleEN": "A landmark is a repeatable anatomical point.",
           "detailCN": "它有一个固定名字，例如“左髂前上棘”；不是随便点的位置。",

@@ -1837,7 +1837,9 @@ body { font-size: 17px; }
 .ghost-btn, .text-btn { font-size: 14px; }
 .term-cn { font-size: 15px; }
 .term-en { font-size: 12px; }
-.term { min-height: 41px; gap: 5px; padding: 6px 7px; }
+.term { min-height: 41px; flex-wrap: wrap; gap: 5px; padding: 6px 7px; }
+.term-cn { white-space: nowrap; }
+.term-en { min-width: 0; }
 .term-audio-group { display: inline-flex; align-items: center; gap: 3px; }
 .term-audio-btn {
   min-width: 25px;

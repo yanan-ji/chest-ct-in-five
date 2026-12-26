@@ -29,9 +29,9 @@
     <path d="M470 228v-29 M470 344v29 M405 286h-30 M565 286h30"/>
   </g>
   <circle cx="470" cy="286" r="7" fill="#fff5da"/>
-  <path d="M525 226 L655 181" stroke="#ffe2a2" stroke-width="2.5" fill="none"/>
-  <text x="665" y="215" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="18" fill="#ffe0a1">峰值 = 预测点</text>
-  <text x="665" y="242" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-style="italic" fill="#d2be98">brightest peak → coordinate</text>
+  <path d="M525 226 L590 187" stroke="#ffe2a2" stroke-width="2.5" fill="none"/>
+  <text x="598" y="202" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="18" fill="#ffe0a1">峰值 = 预测点</text>
+  <text x="598" y="228" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-style="italic" fill="#d2be98">brightest peak → coordinate</text>
 
   <text x="90" y="462" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#8e897b">bright = model thinks “probably here”</text>
   <text x="90" y="488" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14" fill="#8e897b">每个体素一个分数 · 每个 landmark 一张热图</text>
