@@ -4,6 +4,7 @@
   const course = window.COURSE;
   const glossary = window.GLOSSARY;
   const ctViewer = window.CT_VIEWER;
+  const mriViewer = window.MRI_VIEWER || null;
   const ctAnnotations = window.CT_ANNOTATIONS || {};
   const placement = window.PLACEMENT || { titleCN: "分诊小测", titleEN: "Placement check", introCN: "", introEN: "", questions: [] };
   if (!course || !glossary || !ctViewer) return;
@@ -85,14 +86,19 @@
   let glossaryUI = { query: "", category: "all" };
   let browseFilter = { region: "all", modality: "all" };
   let placementState = { answers: {}, submitted: false };
-  let viewerState = { plane: "axial", lobe: "none", index: {} };
+  let viewerState = { plane: "axial", lobe: "none", index: {}, modality: "CT" };
   const viewerPreloaded = new Set();
   const viewerLessonIds = new Set([
     "orientation", "density", "volume", "chest-overview",
     "paired-bronchus", "lobes-pleura", "mediastinum"
   ]);
-  for (const [id, plane] of Object.entries(ctViewer.planes)) {
+  for (const [id, plane] of Object.entries(viewerData().planes)) {
     viewerState.index[id] = plane.defaultIndex;
+  }
+  if (mriViewer) {
+    for (const [id, plane] of Object.entries(mriViewer.planes)) {
+      viewerState.index[id] = plane.defaultIndex;
+    }
   }
 
   const LEVEL_KEY = { "入门": "beginner", "基础": "basic", "进阶": "advanced" };
@@ -732,7 +738,7 @@
           <span class="viewer-banner-copy">
             <span class="viewer-banner-kicker">NEW · DYNAMIC READING</span>
             <strong>动态读片：把 CT 一页一页滑过去</strong>
-            <span>3 个切面 · ${Object.values(ctViewer.planes).reduce((sum, p) => sum + p.count, 0)} 张切片 · 可高亮右肺、左肺和五个肺叶</span>
+            <span>3 个切面 · ${Object.values(viewerData().planes).reduce((sum, p) => sum + p.count, 0)} 张切片 · 可高亮右肺、左肺和五个肺叶</span>
           </span>
           <span class="viewer-banner-arrow" aria-hidden="true">→</span>
         </a>
@@ -922,12 +928,16 @@
     if (empty) empty.hidden = visible !== 0;
   }
 
+  function viewerData() {
+    return viewerState.modality === "MRI" && mriViewer ? mriViewer : ctViewer;
+  }
+
   function viewerLobe(id) {
-    return ctViewer.lobes.find((lobe) => lobe.id === id) || ctViewer.lobes[0];
+    return viewerData().lobes.find((lobe) => lobe.id === id) || viewerData().lobes[0];
   }
 
   function viewerLobeName(key) {
-    const lobe = ctViewer.lobes.find((item) => item.id === key);
+    const lobe = viewerData().lobes.find((item) => item.id === key);
     return lobe ? lobe.cn : key;
   }
 
@@ -961,7 +971,7 @@
   function ensureViewerLobeSlice() {
     if (viewerState.lobe === "none") return;
     const planeId = viewerState.plane;
-    const plane = ctViewer.planes[planeId];
+    const plane = viewerData().planes[planeId];
     const current = viewerState.index[planeId] ?? plane.defaultIndex;
     if (viewerPathFor(plane, current, viewerState.lobe)) return;
     const representative = plane.representative && plane.representative[viewerState.lobe];
@@ -978,7 +988,7 @@
   }
 
   function preloadViewerAround(planeId, index) {
-    const plane = ctViewer.planes[planeId];
+    const plane = viewerData().planes[planeId];
     if (!plane) return;
     for (let offset = -4; offset <= 4; offset += 1) {
       const target = index + offset;
@@ -993,7 +1003,7 @@
   }
 
   function applyViewerSlice(planeId, index, { syncSlider = true } = {}) {
-    const plane = ctViewer.planes[planeId];
+    const plane = viewerData().planes[planeId];
     if (!plane) return;
     const safeIndex = Math.max(0, Math.min(Number(index) || 0, plane.count - 1));
     viewerState.index[planeId] = safeIndex;
@@ -1012,7 +1022,7 @@
 
     const landmark = viewerLandmark(plane, safeIndex);
     image.src = assetUrl(plane.images[safeIndex]);
-    image.alt = `${plane.nameCN} CT 教学示例，第 ${safeIndex + 1} / ${plane.count} 张${landmark ? `，${landmark.cn}` : ""}`;
+    image.alt = `${plane.nameCN} ${viewerData().meta.modalityCN || "CT"} 教学示例，第 ${safeIndex + 1} / ${plane.count} 张${landmark ? `，${landmark.cn}` : ""}`;
     overlay.setAttribute("viewBox", `0 0 ${plane.width} ${plane.height}`);
     const d = viewerPathFor(plane, safeIndex, viewerState.lobe);
     path.setAttribute("d", d);
@@ -1053,8 +1063,11 @@
 
   function renderViewer() {
     currentAudioBase = null;
-    const plane = ctViewer.planes[viewerState.plane] || ctViewer.planes.axial;
-    viewerState.plane = Object.keys(ctViewer.planes).find((id) => ctViewer.planes[id] === plane);
+    const data = viewerData();
+    const isMRI = viewerState.modality === "MRI";
+    const modalityLabel = data.meta.modalityCN || "CT";
+    const plane = data.planes[viewerState.plane] || data.planes.axial;
+    viewerState.plane = Object.keys(data.planes).find((id) => data.planes[id] === plane);
     const index = Math.max(0, Math.min(viewerState.index[viewerState.plane] ?? plane.defaultIndex, plane.count - 1));
     viewerState.index[viewerState.plane] = index;
     const landmark = viewerLandmark(plane, index);
@@ -1063,44 +1076,62 @@
     ).join("");
 
     const planeTabs = ["axial", "coronal", "sagittal"].map((planeId) => {
-      const item = ctViewer.planes[planeId];
+      const item = data.planes[planeId];
       if (!item) return "";
       const active = planeId === viewerState.plane;
       return `<button class="plane-tab${active ? " is-active" : ""}" type="button" role="tab" id="plane-tab-${planeId}" aria-selected="${active}" aria-controls="viewerImage" data-viewer-plane="${planeId}">${esc(item.nameCN)} <span>${esc(item.nameEN)}</span></button>`;
     }).join("");
 
-    const lobeButtons = ctViewer.lobes.map((lobe) => {
+    const lobeButtons = data.lobes.map((lobe) => {
       const active = lobe.id === viewerState.lobe;
       const groupClass = ["none", "right", "left", "all"].includes(lobe.id) ? " viewer-lobe-btn--group" : "";
       return `<button class="viewer-lobe-btn${groupClass}${active ? " is-active" : ""}" type="button" data-viewer-lobe="${esc(lobe.id)}" aria-pressed="${active}">${esc(lobe.cn)} <span>${esc(lobe.en)}</span></button>`;
     }).join("");
 
     const jumpButtons = (plane.landmarks || []).length
-      ? plane.landmarks.map((item) =>
-          `<button class="viewer-jump${item.index === index ? " is-active" : ""}" type="button" data-viewer-jump="${item.index}" aria-pressed="${item.index === index}">${esc(item.cn)} <span>${esc(item.en)}</span></button>`
-        ).join("")
+      ? plane.landmarks.map((item) => `<button class="viewer-jump${item.index === index ? " is-active" : ""}" type="button" data-viewer-jump="${item.index}" aria-pressed="${item.index === index}">${esc(item.cn)} <span>${esc(item.en)}</span></button>`).join("")
       : '<p class="viewer-empty">这个切面没有预设跳转点，直接拖动滑块。</p>';
+
+    const modalityTabs = `
+          <div class="viewer-modality" role="group" aria-label="影像方式">
+            <button class="modality-tab${viewerState.modality === "CT" ? " is-active" : ""}" type="button" data-viewer-modality="CT" aria-pressed="${viewerState.modality === "CT"}">CT</button>
+            ${mriViewer ? `<button class="modality-tab${viewerState.modality === "MRI" ? " is-active" : ""}" type="button" data-viewer-modality="MRI" aria-pressed="${viewerState.modality === "MRI"}">MRI</button>` : `<button class="modality-tab is-planned" type="button" disabled>MRI <span>待加入</span></button>`}
+            <button class="modality-tab is-planned" type="button" disabled>超声 <span>待加入</span></button>
+          </div>`;
+
+    const lede = isMRI
+      ? '当前为脑 MRI（T1 加权）：拖滑块或按 ← → 看不同层面。<br><span class="en-detail">Currently brain T1 MRI: scroll through slices.</span>'
+      : '当前为胸部 CT：拖滑块或按 ← → 看不同层面，点肺叶看范围。<br><span class="en-detail">Currently chest CT: scroll, switch planes, highlight lobes.</span>';
+
+    const lobePanel = isMRI ? "" : `
+            <section class="viewer-panel">
+              <div class="eyebrow">HIGHLIGHT · 肺叶高亮</div>
+              <div class="viewer-lobe-buttons">${lobeButtons}</div>
+              <p class="viewer-auto-note">当前层没有所选肺叶时，会自动跳到最近可见的层面。</p>
+              <p class="viewer-lobe-status" id="viewerLobeStatus">当前不高亮任何肺叶。</p>
+              <p class="viewer-visible" id="viewerVisibleLobes"></p>
+            </section>`;
+
+    const sourceLink = isMRI
+      ? `<a class="viewer-source-link" href="#/lesson/brain-mri/0">先学“脑 MRI” →</a>`
+      : `<a class="viewer-source-link" href="#/lesson/lobes-pleura/0">先学“肺叶与胸膜” →</a>`;
 
     app.innerHTML = `
       <div class="viewer-view">
         <div class="viewer-head">
           <div class="eyebrow"><span>DYNAMIC READING</span><span>动态读片</span></div>
           <h1 tabindex="-1">把影像一页一页滑过去</h1>
-          <p class="viewer-lede">当前为胸部 CT：拖滑块或按 ← → 看不同层面，点肺叶看范围。MRI、超声会随后加入。<br><span class="en-detail">Currently chest CT: scroll, switch planes, highlight lobes. MRI and ultrasound are coming next.</span></p>
-          <div class="viewer-modality" role="group" aria-label="影像方式">
-            <button class="modality-tab is-active" type="button" aria-pressed="true">CT</button>
-            <button class="modality-tab is-planned" type="button" disabled>MRI <span>待加入</span></button>
-            <button class="modality-tab is-planned" type="button" disabled>超声 <span>待加入</span></button>
-          </div>
+          <p class="viewer-lede">${lede}</p>
+          ${modalityTabs}
         </div>
         <div class="viewer-layout">
-          <section class="viewer-main" aria-label="影像 · 当前为 CT">
+          <section class="viewer-main" aria-label="影像 · ${esc(modalityLabel)}">
             <div class="viewer-toolbar">
               <div class="plane-tabs" role="tablist" aria-label="切面">${planeTabs}</div>
               <div class="viewer-count" id="viewerCount">第 ${index + 1} / ${plane.count} 张</div>
             </div>
             <div class="viewer-frame" id="viewerFrame" style="aspect-ratio:${plane.width}/${plane.height}">
-              <img id="viewerImage" src="${esc(assetUrl(plane.images[index]))}" alt="${esc(plane.nameCN)} CT 教学示例，第 ${index + 1} / ${plane.count} 张${landmark ? `，${esc(landmark.cn)}` : ""}" decoding="async">
+              <img id="viewerImage" src="${esc(assetUrl(plane.images[index]))}" alt="${esc(plane.nameCN)} ${esc(modalityLabel)} 教学示例，第 ${index + 1} / ${plane.count} 张${landmark ? `，${esc(landmark.cn)}` : ""}" decoding="async">
               <svg id="viewerOverlay" viewBox="0 0 ${plane.width} ${plane.height}" aria-hidden="true"><path id="viewerPath" d="" fill-rule="evenodd"></path></svg>
               ${markers}
               <span class="viewer-badge">教学示例 · not for diagnosis</span>
@@ -1110,8 +1141,8 @@
                 <span>${esc(plane.startLabelCN)} <small>${esc(plane.startLabelEN)}</small></span>
                 <span>${esc(plane.endLabelCN)} <small>${esc(plane.endLabelEN)}</small></span>
               </div>
-              <label class="sr-only" for="viewerSlider">${esc(plane.nameCN)} CT 层面</label>
-              <input class="viewer-slider" id="viewerSlider" type="range" min="0" max="${plane.count - 1}" value="${index}" step="1" aria-label="${esc(plane.nameCN)} CT 层面">
+              <label class="sr-only" for="viewerSlider">${esc(plane.nameCN)} ${esc(modalityLabel)} 层面</label>
+              <input class="viewer-slider" id="viewerSlider" type="range" min="0" max="${plane.count - 1}" value="${index}" step="1" aria-label="${esc(plane.nameCN)} ${esc(modalityLabel)} 层面">
               <div class="viewer-steprow">
                 <button class="viewer-stepbtn" type="button" id="viewerPrev" data-viewer-step="-1">← 上一张</button>
                 <button class="viewer-stepbtn" type="button" id="viewerNext" data-viewer-step="1">下一张 →</button>
@@ -1126,23 +1157,17 @@
               <p class="viewer-hint">${esc(plane.hintCN)}<br><span class="en-detail">${esc(plane.hintEN)}</span></p>
               <p class="viewer-position" id="viewerPosition"></p>
             </section>
-            <section class="viewer-panel">
-              <div class="eyebrow">HIGHLIGHT · 肺叶高亮</div>
-              <div class="viewer-lobe-buttons">${lobeButtons}</div>
-              <p class="viewer-auto-note">当前层没有所选肺叶时，会自动跳到最近可见的层面。</p>
-              <p class="viewer-lobe-status" id="viewerLobeStatus">当前不高亮任何肺叶。</p>
-              <p class="viewer-visible" id="viewerVisibleLobes"></p>
-            </section>
+            ${lobePanel}
             <section class="viewer-panel">
               <div class="eyebrow">JUMP · 定位</div>
               <div class="viewer-jump-list">${jumpButtons}</div>
             </section>
             <section class="viewer-panel viewer-source">
               <div class="eyebrow">SOURCE · 来源</div>
-              <p>公开 CT 教学示例；数据集标注为 no_pathology，未做临床复核，不用于诊断。肺叶轮廓来自公开分割标签。</p>
-              <p class="en-detail">Public teaching CT example, dataset-labelled no_pathology. Not clinically reviewed; not for diagnosis. Lobe contours come from public segmentation labels.</p>
-              <p class="viewer-source-credit">TotalSegmentator-CT-Lite · case s1278 · CC BY 4.0<br>以同一原始体数据重建三个标准切面。</p>
-              <a class="viewer-source-link" href="#/lesson/lobes-pleura/0">先学“肺叶与胸膜” →</a>
+              <p>${esc(data.meta.noteCN)}</p>
+              <p class="en-detail">${esc(data.meta.noteEN)}</p>
+              <p class="viewer-source-credit">${esc(data.meta.source)}<br>${esc(data.meta.dataset)}</p>
+              ${sourceLink}
             </section>
           </aside>
         </div>
@@ -1368,6 +1393,15 @@
       return;
     }
 
+    const modalityButton = target.closest("[data-viewer-modality]");
+    if (modalityButton) {
+      viewerState.modality = modalityButton.dataset.viewerModality || "CT";
+      viewerState.plane = "axial";
+      viewerState.lobe = "none";
+      renderViewer();
+      return;
+    }
+
     const planeButton = target.closest("[data-viewer-plane]");
     if (planeButton) {
       viewerState.plane = planeButton.dataset.viewerPlane;
@@ -1473,7 +1507,9 @@
   });
   window.addEventListener("hashchange", render);
 
-  footerCount.textContent = `${orderedLessons.length} 节短课 · ${glossary.terms.length} 个术语 · ${Object.values(ctViewer.planes).reduce((sum, plane) => sum + plane.count, 0)} 张 CT 切片`;
+  const ctSlices = Object.values(ctViewer.planes).reduce((sum, plane) => sum + plane.count, 0);
+  const mriSlices = mriViewer ? Object.values(mriViewer.planes).reduce((sum, plane) => sum + plane.count, 0) : 0;
+  footerCount.textContent = `${orderedLessons.length} 节短课 · ${glossary.terms.length} 个术语 · CT ${ctSlices} 张${mriSlices ? ` · MRI ${mriSlices} 张` : ""}`;
 
   if (!location.hash) history.replaceState(null, "", "#/home");
   render();
