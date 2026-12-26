@@ -1068,11 +1068,16 @@
       <div class="viewer-view">
         <div class="viewer-head">
           <div class="eyebrow"><span>DYNAMIC READING</span><span>动态读片</span></div>
-          <h1 tabindex="-1">把 CT 一页一页滑过去</h1>
-          <p class="viewer-lede">同一套公开 CT，三个切面。拖滑块或按 ← → 看不同位置；点肺叶看范围。<br><span class="en-detail">One public teaching CT, three planes. Scroll, switch planes, highlight lobes.</span></p>
+          <h1 tabindex="-1">把影像一页一页滑过去</h1>
+          <p class="viewer-lede">当前为胸部 CT：拖滑块或按 ← → 看不同层面，点肺叶看范围。MRI、超声会随后加入。<br><span class="en-detail">Currently chest CT: scroll, switch planes, highlight lobes. MRI and ultrasound are coming next.</span></p>
+          <div class="viewer-modality" role="group" aria-label="影像方式">
+            <button class="modality-tab is-active" type="button" aria-pressed="true">CT</button>
+            <button class="modality-tab is-planned" type="button" disabled>MRI <span>待加入</span></button>
+            <button class="modality-tab is-planned" type="button" disabled>超声 <span>待加入</span></button>
+          </div>
         </div>
         <div class="viewer-layout">
-          <section class="viewer-main" aria-label="CT 动态图像">
+          <section class="viewer-main" aria-label="影像 · 当前为 CT">
             <div class="viewer-toolbar">
               <div class="plane-tabs" role="tablist" aria-label="切面">${planeTabs}</div>
               <div class="viewer-count" id="viewerCount">第 ${index + 1} / ${plane.count} 张</div>
