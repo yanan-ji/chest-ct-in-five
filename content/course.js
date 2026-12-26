@@ -1,21 +1,21 @@
 window.COURSE = {
   "meta": {
-    "version": "2.4.0",
-    "titleCN": "胸 CT 五分钟",
-    "titleEN": "Chest CT in Five",
-    "taglineCN": "每天 5 分钟，看懂胸部 CT",
-    "taglineEN": "Five minutes a day. Read the chest CT.",
-    "descriptionCN": "为“三维解剖指纹”课题组准备的入门短课：听、看、点一下，一次只学一个概念。",
+    "version": "3.0.0",
+    "titleCN": "影像解剖五分钟",
+    "titleEN": "Imaging Anatomy in Five",
+    "taglineCN": "每天 5 分钟，看懂影像解剖",
+    "taglineEN": "Five minutes a day. Learn imaging anatomy.",
+    "descriptionCN": "按部位和影像方式编排的影像解剖与读片入门短课：听、看、点一下，一次只学一个概念。",
     "lessonMinutes": 5
   },
   "modules": [
     {
       "id": "first-look",
       "no": "01",
-      "titleCN": "先会看",
-      "titleEN": "FIRST LOOK",
-      "blurbCN": "方向、黑白、切面——三件小事先放对。",
-      "blurbEN": "Orientation, greyscale and slices.",
+      "titleCN": "影像基础",
+      "titleEN": "IMAGING FUNDAMENTALS",
+      "blurbCN": "方位、CT 值、窗技术与断层影像的阅读基础。",
+      "blurbEN": "Orientation, attenuation, windowing and the basics of cross-sectional images.",
       "accent": "blue",
       "lessons": [
         "orientation",
@@ -27,10 +27,10 @@ window.COURSE = {
     {
       "id": "chest-anatomy",
       "no": "02",
-      "titleCN": "胸部解剖主线",
-      "titleEN": "CHEST ANATOMY",
-      "blurbCN": "沿着气道、血管、肺叶和纵隔，认识胸部 CT 的主干。",
-      "blurbEN": "Airways, vessels, lobes and mediastinum.",
+      "titleCN": "胸部 · CT",
+      "titleEN": "CHEST · CT",
+      "blurbCN": "按教材的胸部断层解剖，认识肺、气道、肺血管和纵隔。",
+      "blurbEN": "Chest CT anatomy: lungs, airways, pulmonary vessels and mediastinum.",
       "accent": "sand",
       "lessons": [
         "two-trees",
@@ -42,12 +42,25 @@ window.COURSE = {
       ]
     },
     {
-      "id": "report",
+      "id": "pelvis-ct",
       "no": "03",
-      "titleCN": "读懂报告",
-      "titleEN": "READ THE REPORT",
-      "blurbCN": "从报告结构到常见词，知道医生在说什么。",
-      "blurbEN": "Report structure and common wording.",
+      "titleCN": "骨盆 · CT",
+      "titleEN": "PELVIS · CT",
+      "blurbCN": "骨盆骨性结构的横断位 CT 与骨窗。",
+      "blurbEN": "Cross-sectional CT and bone-window anatomy of the pelvis.",
+      "accent": "bone",
+      "lessons": [
+        "bone-window",
+        "pelvis-bones"
+      ]
+    },
+    {
+      "id": "report",
+      "no": "04",
+      "titleCN": "读片辅助",
+      "titleEN": "READING SUPPORT",
+      "blurbCN": "报告结构、常用描述与不确定措辞。",
+      "blurbEN": "Report structure, common wording and uncertainty.",
       "accent": "coral",
       "lessons": [
         "windows-contrast",
@@ -55,41 +68,12 @@ window.COURSE = {
         "report-words",
         "report-uncertainty"
       ]
-    },
-    {
-      "id": "project",
-      "no": "04",
-      "titleCN": "为什么能做这个课题",
-      "titleEN": "WHY THIS PROJECT",
-      "blurbCN": "从发育、遗传到个体匹配，理解“解剖指纹”。",
-      "blurbEN": "Development, genetics and matching.",
-      "accent": "green",
-      "lessons": [
-        "individuality",
-        "genetics",
-        "fingerprint"
-      ]
-    },
-    {
-      "id": "pelvis-landmarks",
-      "no": "05",
-      "titleCN": "骨盆与 landmark",
-      "titleEN": "PELVIC LANDMARKS",
-      "blurbCN": "骨骼 CT、骨盆三块骨和 57 个 landmark，够用来听懂课题。",
-      "blurbEN": "Bone window, pelvic bones and 57 landmarks.",
-      "accent": "bone",
-      "lessons": [
-        "bone-window",
-        "pelvis-bones",
-        "pelvic-landmarks",
-        "landmark-error"
-      ]
     }
   ],
   "lessons": {
     "orientation": {
-      "titleCN": "先把左右放对",
-      "titleEN": "Put left and right back in place",
+      "titleCN": "横断位 CT：方位与阅片基础",
+      "titleEN": "Axial CT: orientation and reading basics",
       "blurbCN": "轴位图上的左右，和站在床边看到的相反。",
       "blurbEN": "First, make sure left is left.",
       "steps": [
@@ -183,8 +167,8 @@ window.COURSE = {
       ]
     },
     "density": {
-      "titleCN": "CT 的黑白是什么",
-      "titleEN": "What CT shades mean",
+      "titleCN": "CT 成像与窗技术",
+      "titleEN": "CT imaging and window technique",
       "blurbCN": "空气黑、骨白、软组织灰；调窗只是换一种看法。",
       "blurbEN": "Air is dark, bone is bright, and windows change the view.",
       "steps": [
@@ -277,10 +261,10 @@ window.COURSE = {
       ]
     },
     "volume": {
-      "titleCN": "从切片到三维",
-      "titleEN": "From slices to 3D",
-      "blurbCN": "一张 CT 是一个体数据；它还能被压成中心线和图。",
-      "blurbEN": "A scan is a volume; it can become a centerline and a graph.",
+      "titleCN": "断层影像的体数据与多平面重建",
+      "titleEN": "Volumetric data and multiplanar reconstruction",
+      "blurbCN": "同一套 CT 体数据可以在横断位、冠状位和矢状位观察。",
+      "blurbEN": "One CT volume can be viewed in axial, coronal and sagittal planes.",
       "steps": [
         {
           "kicker": "三维 · VOLUME",
@@ -300,23 +284,22 @@ window.COURSE = {
           "artLabelEN": "real CT"
         },
         {
-          "kicker": "从体素到图 · REPRESENTATION",
+          "kicker": "肺叶 · LUNG LOBES",
           "art": "ct-volume-segmentation",
-          "alt": "真实胸部 CT 轴位，叠加公开肺叶分割标签的彩色区域。",
-          "titleCN": "解剖可以压缩成一张图",
-          "titleEN": "Anatomy can be compressed into a graph.",
-          "detailCN": "先给体素贴标签（分割），再把结构变细（中心线），最后用节点和边做成图。",
-          "detailEN": "Assign labels to voxels (segmentation), thin the structure (a centerline), then turn branch points into nodes and segments into edges.",
-          "noteCN": "这就是课题里的“稀疏血管拓扑”。",
-          "noteEN": "This is the “sparse vessel topology” used in the project.",
+          "alt": "真实胸部 CT 横断位，用不同颜色标出公开肺叶标注的各肺叶区域。",
+          "titleCN": "肺叶在横断位 CT 上的分布",
+          "titleEN": "Lobar anatomy on axial CT.",
+          "detailCN": "右肺有上、中、下三叶，左肺有上、下两叶；叶间裂把相邻肺叶分开。",
+          "detailEN": "The right lung has upper, middle and lower lobes; the left has upper and lower lobes. Fissures separate adjacent lobes.",
+          "noteCN": "图中的彩色区域来自公开的肺叶标注，只用来提示各肺叶的位置。",
+          "noteEN": "The coloured regions are public lobe labels and only show where the lobes lie.",
           "terms": [
-            "segmentation",
-            "centerline",
-            "graph"
+            "lobe",
+            "fissure"
           ],
           "artTone": "dark",
-          "artLabelCN": "真实 CT · 肺叶分割",
-          "artLabelEN": "real CT"
+          "artLabelCN": "真实 CT · 肺叶标注",
+          "artLabelEN": "real CT · lobe labels"
         },
         {
           "kicker": "再看一例 · THREE VIEWS",
@@ -339,40 +322,40 @@ window.COURSE = {
         }
       ],
       "quiz": {
-        "questionCN": "把分叉点当节点、血管段当边，会得到什么？",
-        "questionEN": "If branch points are nodes and vessel segments are edges, what do you get?",
+        "questionCN": "右肺通常分为几叶？",
+        "questionEN": "How many lobes does the right lung usually have?",
         "options": [
           {
-            "cn": "一张灰度照片",
-            "en": "A greyscale photograph",
+            "cn": "两叶",
+            "en": "Two lobes",
             "correct": false
           },
           {
-            "cn": "一张血管图（graph）",
-            "en": "A vessel graph",
+            "cn": "三叶",
+            "en": "Three lobes",
             "correct": true
           },
           {
-            "cn": "一个窗位",
-            "en": "A window level",
+            "cn": "四叶",
+            "en": "Four lobes",
             "correct": false
           }
         ],
-        "correctCN": "对，是一张图：节点和边保留了关键拓扑。",
-        "correctEN": "Yes — a graph: nodes and edges keep the key topology.",
-        "wrongCN": "再想想：节点和边组成的，是哪种表示？",
-        "wrongEN": "Try again: what is made of nodes and edges?"
+        "correctCN": "对，右肺通常有上、中、下三叶。",
+        "correctEN": "Yes. The right lung usually has upper, middle and lower lobes.",
+        "wrongCN": "再想想：右肺有上、中、下三叶。",
+        "wrongEN": "Try again: the right lung has upper, middle and lower lobes."
       },
       "takeaways": [
         {
-          "cn": "CT 是三维体数据；分割、中心线、图是逐层压缩的表示。",
-          "en": "CT is a 3D volume; segmentation, centerlines and graphs compress it step by step."
+          "cn": "CT 是三维体数据；同一套数据可以从横断位、冠状位和矢状位观察。",
+          "en": "CT is a three-dimensional volume; the same data can be viewed in axial, coronal and sagittal planes."
         }
       ]
     },
     "chest-overview": {
-      "titleCN": "胸部 CT 里有什么",
-      "titleEN": "What is in a chest CT?",
+      "titleCN": "胸部横断位 CT：胸廓、肺与纵隔",
+      "titleEN": "Chest CT: thoracic cage, lungs and mediastinum",
       "blurbCN": "先分区域：胸壁、胸膜、肺、纵隔、气道。",
       "blurbEN": "Chest wall, pleura, lung, mediastinum, airway.",
       "steps": [
@@ -463,8 +446,8 @@ window.COURSE = {
       ]
     },
     "two-trees": {
-      "titleCN": "肺里有两套血管",
-      "titleEN": "Two vessel trees in the lungs",
+      "titleCN": "肺循环：肺动脉与肺静脉",
+      "titleEN": "Pulmonary circulation: pulmonary arteries and veins",
       "blurbCN": "肺动脉去肺，肺静脉回左心房。",
       "blurbEN": "Pulmonary arteries go to the lungs; veins return to the left atrium.",
       "steps": [
@@ -535,8 +518,8 @@ window.COURSE = {
       ]
     },
     "paired-bronchus": {
-      "titleCN": "肺动脉跟着支气管走",
-      "titleEN": "Pulmonary arteries travel with the bronchi",
+      "titleCN": "支气管与肺动脉伴行的断层解剖",
+      "titleEN": "Bronchovascular anatomy: bronchi and pulmonary arteries on CT",
       "blurbCN": "在 CT 上找一对同行的结构。",
       "blurbEN": "Find the pair that travels together on CT.",
       "steps": [
@@ -600,8 +583,8 @@ window.COURSE = {
       ]
     },
     "pulmonary-veins": {
-      "titleCN": "肺静脉回到左心房",
-      "titleEN": "Pulmonary veins return to the left atrium",
+      "titleCN": "肺静脉与左心房",
+      "titleEN": "Pulmonary veins and the left atrium",
       "blurbCN": "它们走另一条路线，最后进入左心房。",
       "blurbEN": "They take a different route back to the left atrium.",
       "steps": [
@@ -668,8 +651,8 @@ window.COURSE = {
       ]
     },
     "airway-tree": {
-      "titleCN": "气道树：从气管到肺段",
-      "titleEN": "The airway tree",
+      "titleCN": "气管、主支气管与支气管树",
+      "titleEN": "Trachea, main bronchi and the bronchial tree",
       "blurbCN": "气管在隆突分叉，再一层层分成支气管。",
       "blurbEN": "The trachea divides at the carina, then branches again and again.",
       "steps": [
@@ -726,8 +709,8 @@ window.COURSE = {
         ],
         "correctCN": "对，是隆突 carina。",
         "correctEN": "Yes — the carina.",
-        "wrongCN": "再想想：气管分叉处的地标叫什么？",
-        "wrongEN": "Try again: what is the landmark at the tracheal split?"
+        "wrongCN": "再想想：气管分叉处的结构叫什么？",
+        "wrongEN": "Try again: what structure lies at the tracheal bifurcation?"
       },
       "takeaways": [
         {
@@ -737,7 +720,7 @@ window.COURSE = {
       ]
     },
     "lobes-pleura": {
-      "titleCN": "肺叶、叶间裂和胸膜",
+      "titleCN": "肺叶、叶间裂与胸膜",
       "titleEN": "Lobes, fissures and pleura",
       "blurbCN": "右三叶、左两叶；叶间裂分叶，胸膜围成胸膜腔。",
       "blurbEN": "Right three, left two; fissures divide, pleura wraps.",
@@ -808,8 +791,8 @@ window.COURSE = {
       ]
     },
     "mediastinum": {
-      "titleCN": "纵隔里谁挨着谁",
-      "titleEN": "Who sits next to whom in the mediastinum",
+      "titleCN": "纵隔的分区与毗邻",
+      "titleEN": "Mediastinal compartments and their relationships",
       "blurbCN": "心脏、大血管、气管和食管都在两肺之间。",
       "blurbEN": "Heart, great vessels, trachea and esophagus sit between the lungs.",
       "steps": [
@@ -875,8 +858,8 @@ window.COURSE = {
       ]
     },
     "windows-contrast": {
-      "titleCN": "肺窗、纵隔窗、平扫和增强",
-      "titleEN": "Lung window, mediastinal window, non-contrast and contrast",
+      "titleCN": "肺窗、纵隔窗、平扫与增强",
+      "titleEN": "Lung and mediastinal windows; non-contrast and contrast CT",
       "blurbCN": "同一张 CT 可以换窗；增强能让血管变亮。",
       "blurbEN": "Window settings change the view; contrast brightens vessels.",
       "steps": [
@@ -940,8 +923,8 @@ window.COURSE = {
       ]
     },
     "report-structure": {
-      "titleCN": "一份 CT 报告的骨架",
-      "titleEN": "The skeleton of a CT report",
+      "titleCN": "影像报告的基本结构",
+      "titleEN": "The structure of an imaging report",
       "blurbCN": "先读印象，再回所见；comparison 不是造影剂。",
       "blurbEN": "Read the impression first; comparison is not contrast.",
       "steps": [
@@ -1009,8 +992,8 @@ window.COURSE = {
       ]
     },
     "report-words": {
-      "titleCN": "六个常见影像词",
-      "titleEN": "Six common imaging words",
+      "titleCN": "常见影像描述用语",
+      "titleEN": "Common descriptive terms in imaging reports",
       "blurbCN": "结节、磨玻璃影、实变；不张、积液、气胸。",
       "blurbEN": "Nodule, GGO, consolidation; atelectasis, effusion, pneumothorax.",
       "steps": [
@@ -1081,8 +1064,8 @@ window.COURSE = {
       ]
     },
     "report-uncertainty": {
-      "titleCN": "没写死的话怎么读",
-      "titleEN": "How to read uncertain wording",
+      "titleCN": "报告中的不确定措辞与缩写",
+      "titleEN": "Uncertain wording and abbreviations in reports",
       "blurbCN": "考虑、不除外、结合临床；还有几个常见缩写。",
       "blurbEN": "Consider, cannot exclude, correlate clinically — and a few abbreviations.",
       "steps": [
@@ -1151,217 +1134,9 @@ window.COURSE = {
         }
       ]
     },
-    "individuality": {
-      "titleCN": "为什么每个人的解剖既不同又稳定",
-      "titleEN": "Why anatomy is individual yet stable",
-      "blurbCN": "基因、发育随机性、环境与力学一起塑形。",
-      "blurbEN": "Genes, developmental chance, environment and physical forces.",
-      "steps": [
-        {
-          "kicker": "发育 · DEVELOPMENT",
-          "art": "individuality",
-          "alt": "两棵相似但不完全相同的分支树，以及基因、随机性、环境三个图标。",
-          "titleCN": "你的解剖，是发育算出来的",
-          "titleEN": "Your anatomy is an outcome of development.",
-          "detailCN": "基因提供方案；细胞按信号迁移、增殖、分化。随机性和机械力也在塑形。",
-          "detailEN": "Genes provide the program; cells migrate, divide and differentiate in response to signals. Chance and mechanical forces also shape the result.",
-          "noteCN": "所以人和人不同，但整体方案相似。",
-          "noteEN": "So people differ, while sharing a similar overall plan.",
-          "terms": [
-            "genotype",
-            "phenotype"
-          ]
-        },
-        {
-          "kicker": "同卵双胞胎 · TWINS",
-          "art": "individuality",
-          "alt": "两棵不完全相同的血管树，提示同卵双胞胎的解剖也不会完全相同。",
-          "titleCN": "同卵双胞胎也不会一模一样",
-          "titleEN": "Identical twins are not anatomically identical.",
-          "detailCN": "基因组相同，发育随机性、表观遗传和环境仍会带来细微差别。",
-          "detailEN": "They share a genome, but developmental noise, epigenetics and environment still create differences.",
-          "noteCN": "“遗传”不是“复制”。",
-          "noteEN": "Inheritance is not copying.",
-          "terms": [
-            "genotype",
-            "phenotype"
-          ]
-        }
-      ],
-      "quiz": {
-        "questionCN": "同卵双胞胎基因组相同，为什么血管树仍不完全相同？",
-        "questionEN": "Identical twins share a genome. Why can their vessel trees still differ?",
-        "options": [
-          {
-            "cn": "只有环境，没有遗传",
-            "en": "Only environment matters, not genes",
-            "correct": false
-          },
-          {
-            "cn": "他们的基因完全不同",
-            "en": "Their genomes are completely different",
-            "correct": false
-          },
-          {
-            "cn": "发育随机性、表观遗传和环境也有作用",
-            "en": "Developmental chance, epigenetics and environment also matter",
-            "correct": true
-          }
-        ],
-        "correctCN": "对。基因组相同，但发育不是复制粘贴。",
-        "correctEN": "Yes. The genome is shared, but development is not copy-and-paste.",
-        "wrongCN": "再想想：同卵双胞胎的 DNA 基本相同。",
-        "wrongEN": "Try again: identical twins have essentially the same DNA."
-      },
-      "takeaways": [
-        {
-          "cn": "解剖变异 = 遗传 + 发育随机性 + 环境/力学，不是单一基因决定。",
-          "en": "Anatomical variation = genetics + developmental chance + environment/mechanics; no single gene decides it."
-        }
-      ]
-    },
-    "genetics": {
-      "titleCN": "遗传度、双胞胎和 GWAS",
-      "titleEN": "Heritability, twins and GWAS",
-      "blurbCN": "遗传度是群体概念，不是个人的命运百分比。",
-      "blurbEN": "Heritability is a population idea, not a personal fate score.",
-      "steps": [
-        {
-          "kicker": "基因型与表型 · GENOTYPE → PHENOTYPE",
-          "art": "genetics",
-          "alt": "基因、细胞、组织、器官四个阶段，下面标注发育、环境和随机性。",
-          "titleCN": "基因型 ≠ 表型",
-          "titleEN": "Genotype is not phenotype.",
-          "detailCN": "基因型是遗传信息；表型是你能看到、测到的特征，比如血管分叉。",
-          "detailEN": "Genotype is inherited information; phenotype is what you can observe or measure, such as vessel branching.",
-          "noteCN": "从基因到表型，中间隔着细胞、组织、发育和环境。",
-          "noteEN": "Between gene and phenotype lie cells, tissues, development and environment.",
-          "terms": [
-            "genotype",
-            "phenotype"
-          ]
-        },
-        {
-          "kicker": "群体遗传 · POPULATION",
-          "art": "genetics",
-          "alt": "从基因型到表型的长链条，以及发育、环境和随机性的作用。",
-          "titleCN": "遗传度、双胞胎、GWAS",
-          "titleEN": "Heritability, twins, GWAS.",
-          "detailCN": "遗传度描述群体差异中遗传因素占多少，不是某个人被决定的百分比。GWAS 找常见变异与表型的关联。",
-          "detailEN": "Heritability describes how much of the variation in a population is associated with genetic differences, not a fixed percentage for one person. GWAS links common variants to traits.",
-          "noteCN": "UK Biobank 这样的大队列，把基因和影像放在一起。",
-          "noteEN": "Large cohorts such as UK Biobank combine genomes with imaging.",
-          "terms": [
-            "heritability",
-            "gwas"
-          ]
-        }
-      ],
-      "quiz": {
-        "questionCN": "遗传度高是否说明某个人的解剖完全由基因决定？",
-        "questionEN": "Does high heritability mean a person’s anatomy is completely determined by genes?",
-        "options": [
-          {
-            "cn": "是，与环境和随机性无关",
-            "en": "Yes, environment and chance do not matter",
-            "correct": false
-          },
-          {
-            "cn": "是，百分之百由基因决定",
-            "en": "Yes, it is 100% genetic",
-            "correct": false
-          },
-          {
-            "cn": "不是，遗传度是群体层面的统计概念",
-            "en": "No; heritability is a population-level statistical concept",
-            "correct": true
-          }
-        ],
-        "correctCN": "对。遗传度不是“个人有百分之多少被基因决定”。",
-        "correctEN": "Yes. Heritability is not a personal “percentage determined by genes”.",
-        "wrongCN": "再想想：遗传度描述的是群体差异。",
-        "wrongEN": "Try again: heritability describes variation in a population."
-      },
-      "takeaways": [
-        {
-          "cn": "遗传度是群体概念；高遗传度不等于个人解剖被基因写死。",
-          "en": "Heritability is a population concept; high heritability does not mean a person’s anatomy is fixed by genes."
-        }
-      ]
-    },
-    "fingerprint": {
-      "titleCN": "什么是指纹？如何检验",
-      "titleEN": "What is a fingerprint, and how do we test it?",
-      "blurbCN": "把解剖压成图，再问：同一个人是否更像自己？",
-      "blurbEN": "Compress anatomy into a graph; ask whether the same person matches better.",
-      "steps": [
-        {
-          "kicker": "假说 · THE HYPOTHESIS",
-          "art": "fingerprint",
-          "alt": "两张相似但不同的解剖图，虚线连接对应节点，中央有匹配成功的勾。",
-          "titleCN": "解剖指纹假说",
-          "titleEN": "The anatomical fingerprint hypothesis.",
-          "detailCN": "人的解剖结构里，可能藏着分布广泛、长期稳定、跨成像方式仍然保留的个体信息。",
-          "detailEN": "Human anatomy may contain distributed identity information that stays stable over time and across imaging modalities.",
-          "noteCN": "身份识别不是目的，而是检验解剖信息是否被保真的试金石。",
-          "noteEN": "Identification is not the goal; it is a test of how faithfully anatomy can be compressed.",
-          "terms": [
-            "anatomical-fingerprint",
-            "modality"
-          ]
-        },
-        {
-          "kicker": "怎么验证 · TEST IT",
-          "art": "fingerprint",
-          "alt": "两个血管图匹配的示意：节点对应、边相连，中间勾表示正确匹配。",
-          "titleCN": "五个维度，一个匹配问题",
-          "titleEN": "Five dimensions, one matching question.",
-          "detailCN": "独特性、普适性、持久性、模态不变性、分布式冗余。把解剖压成中心线、分叉点和图，再看同一个人是否更像自己。",
-          "detailEN": "Uniqueness, universality, persistence, modality invariance and distributed redundancy. Compress anatomy into centerlines, branch points and graphs, then ask whether the same person matches better.",
-          "noteCN": "AUC 看区分能力；Top-1 看候选库中排第一是否找对人。候选库越大，Top-1 越难。",
-          "noteEN": "AUC measures separation; Top-1 asks whether the right person ranks first. Larger galleries make Top-1 harder.",
-          "terms": [
-            "centerline",
-            "graph",
-            "anatomical-fingerprint"
-          ]
-        }
-      ],
-      "quiz": {
-        "questionCN": "候选库从 1,000 人扩大到 100 万人，Top-1 通常会怎样？",
-        "questionEN": "If the gallery grows from 1,000 to one million people, what usually happens to Top-1?",
-        "options": [
-          {
-            "cn": "更容易，通常上升",
-            "en": "Easier; it usually rises",
-            "correct": false
-          },
-          {
-            "cn": "更难，通常下降",
-            "en": "Harder; it usually falls",
-            "correct": true
-          },
-          {
-            "cn": "完全不变",
-            "en": "It stays exactly the same",
-            "correct": false
-          }
-        ],
-        "correctCN": "对。候选越多，排第一找对人的难度通常越高。",
-        "correctEN": "Yes. More candidates usually make a correct rank-1 match harder.",
-        "wrongCN": "再想想：候选库里的人越多，排第一越难还是越容易？",
-        "wrongEN": "Try again: with more people in the gallery, is rank 1 easier or harder?"
-      },
-      "takeaways": [
-        {
-          "cn": "课题：把 3D 解剖压成图，再验证它能否稳定识别同一个人。",
-          "en": "The project: compress 3D anatomy into a graph, then test whether it can reliably identify the same person."
-        }
-      ]
-    },
     "bone-window": {
-      "titleCN": "骨窗：把骨头看清楚",
-      "titleEN": "Bone window: seeing the skeleton",
+      "titleCN": "骨窗与骨性结构",
+      "titleEN": "Bone window and osseous structures",
       "blurbCN": "同一张 CT，换一个窗，骨皮质和内部纹理才分得开。",
       "blurbEN": "One CT, a different window for bone detail.",
       "steps": [
@@ -1439,24 +1214,24 @@ window.COURSE = {
       ]
     },
     "pelvis-bones": {
-      "titleCN": "骨盆不是一块骨头",
-      "titleEN": "The pelvis is not one bone",
-      "blurbCN": "左右髋骨，骶骨和尾骨，一起围成一个环。",
-      "blurbEN": "Two hip bones and the sacrum form a ring.",
+      "titleCN": "骨盆横断位 CT：髋骨与髋臼",
+      "titleEN": "Pelvis on axial CT: hip bone and acetabulum",
+      "blurbCN": "左右髋骨、骶骨和尾骨共同组成骨盆。",
+      "blurbEN": "The two hip bones, sacrum and coccyx form the bony pelvis.",
       "steps": [
         {
           "kicker": "骨盆 · PELVIS",
           "art": "pelvis-bones-labelmap",
           "artTone": "dark",
-          "artLabelCN": "真实 CT · 三块骨 mask",
-          "artLabelEN": "real CT · mask labels",
-          "alt": "骨盆 CT 的冠状投影与三块骨的彩色标记：左右髋骨和中央骶骨；颜色并非诊断意义。",
-          "titleCN": "骨盆 = 两块髋骨 + 骶骨",
-          "titleEN": "Two hip bones plus the sacrum.",
-          "detailCN": "骨盆还包含尾骨；这个数据集的骨分割只标了左右髋骨和骶骨。",
-          "detailEN": "The pelvis also contains the coccyx. This dataset segments only two hip bones and the sacrum.",
-          "noteCN": "先把三块大轮廓认清，再学 57 个点。",
-          "noteEN": "Learn the three big pieces before the 57 points.",
+          "artLabelCN": "真实 CT · 骨性结构标注",
+          "artLabelEN": "real CT · bony labels",
+          "alt": "骨盆 CT 的冠状投影与骨性结构彩色标记：左右髋骨和中央骶骨；颜色并非诊断意义。",
+          "titleCN": "骨盆的骨性构成",
+          "titleEN": "Bony composition of the pelvis.",
+          "detailCN": "骨盆由左右髋骨、骶骨和尾骨围成。",
+          "detailEN": "The pelvis is formed by the two hip bones, the sacrum and the coccyx.",
+          "noteCN": "先认骨性轮廓，再看髋臼。",
+          "noteEN": "First identify the bony outline, then the acetabulum.",
           "terms": [
             "pelvis",
             "hip-bone",
@@ -1474,8 +1249,8 @@ window.COURSE = {
           "titleEN": "The acetabulum: a cup on the hip bone.",
           "detailCN": "髋臼把股骨头包在里头，组成髋关节。",
           "detailEN": "The acetabulum holds the femoral head, forming the hip joint.",
-          "noteCN": "髋臼前壁、后壁也都是 landmark 的名字。",
-          "noteEN": "The acetabular walls are landmark names too.",
+          "noteCN": "髋臼的前缘、后缘可在横断位 CT 上辨认。",
+          "noteEN": "The anterior and posterior margins of the acetabulum can be identified on axial CT.",
           "terms": [
             "acetabulum"
           ]
@@ -1508,161 +1283,12 @@ window.COURSE = {
       },
       "takeaways": [
         {
-          "cn": "骨盆由左右髋骨、骶骨和尾骨围成；这个数据集的 mask 分三块。",
-          "en": "The pelvis is formed by the two hip bones, the sacrum and the coccyx; this dataset labels three pieces."
+          "cn": "骨盆由左右髋骨、骶骨和尾骨围成。",
+          "en": "The pelvis is formed by the two hip bones, the sacrum and the coccyx."
         },
         {
           "cn": "髋臼是髋骨上的杯口，包住股骨头，形成髋关节。",
           "en": "The acetabulum is the cup on the hip bone that holds the femoral head and forms the hip joint."
-        }
-      ]
-    },
-    "pelvic-landmarks": {
-      "titleCN": "57 个点，是骨头的门牌号",
-      "titleEN": "57 landmarks: addresses on the bones",
-      "blurbCN": "同一个名字，指向同一个可以重复找到的 3D 点。",
-      "blurbEN": "A name that points to the same repeatable 3-D point.",
-      "steps": [
-        {
-          "kicker": "LANDMARK · 标志点",
-          "art": "landmark-overview",
-          "artTone": "soft",
-          "artLabelCN": "真实 CT · MIP 投影",
-          "artLabelEN": "real CT · MIP projections",
-          "alt": "一张骨盆 CT 的冠状和轴位投影，上面标着 57 个红色 landmark 点。",
-          "titleCN": "landmark 是可重复的解剖点",
-          "titleEN": "A landmark is a repeatable anatomical point.",
-          "detailCN": "它有一个固定名字，例如“左髂前上棘”；不是随便点的位置。",
-          "detailEN": "It has a fixed name, such as “left anterior superior iliac spine”—not just any point.",
-          "noteCN": "课题的任务：CT 输入，预测 57 个这样的 3D 点。",
-          "noteEN": "The task: CT in, 57 such 3-D points out.",
-          "terms": [
-            "landmark",
-            "segmentation"
-          ]
-        },
-        {
-          "kicker": "57 = 19 + 19 + 19",
-          "art": "landmark-count",
-          "alt": "示意图：左髋骨 19 个、右髋骨 19 个、骶骨 19 个，共 57 个 landmark。",
-          "titleCN": "57 个点，分布在三块骨上",
-          "titleEN": "57 points, split across three bones.",
-          "detailCN": "左髋骨 19 个，右髋骨 19 个，骶骨 19 个；每个点都有自己的名字和误差。",
-          "detailEN": "Nineteen on each hip bone and nineteen on the sacrum. Each point has its own name and error.",
-          "noteCN": "例：ASIS_L = 左髂前上棘；_L 指患者的左侧。",
-          "noteEN": "Example: ASIS_L means the left anterior superior iliac spine; _L is the patient’s left side.",
-          "terms": [
-            "asis",
-            "sacrum"
-          ]
-        }
-      ],
-      "quiz": {
-        "questionCN": "ASIS_L 这个 landmark 的名字里，_L 表示什么？",
-        "questionEN": "In the landmark name ASIS_L, what does _L mean?",
-        "options": [
-          {
-            "cn": "患者的左侧",
-            "en": "The patient’s left side",
-            "correct": true
-          },
-          {
-            "cn": "图像的左侧",
-            "en": "The left side of the image",
-            "correct": false
-          },
-          {
-            "cn": "左肺",
-            "en": "The left lung",
-            "correct": false
-          }
-        ],
-        "correctCN": "对：_L 指患者的左侧。",
-        "correctEN": "Yes: _L means the patient’s left side.",
-        "wrongCN": "再看一眼：landmark 的 _L/_R 指患者的左/右，不是图上的左右。",
-        "wrongEN": "Look again: landmark _L/_R means the patient’s left/right, not the image’s left/right."
-      },
-      "takeaways": [
-        {
-          "cn": "landmark 是骨头上有固定名字、可重复定位的 3D 点。",
-          "en": "A landmark is a named, repeatable 3-D point on bone."
-        },
-        {
-          "cn": "这块骨盆有 57 个点：左髋 19 + 右髋 19 + 骶骨 19。",
-          "en": "This pelvis has 57 points: 19 left hip, 19 right hip and 19 sacrum."
-        }
-      ]
-    },
-    "landmark-error": {
-      "titleCN": "同一个点，为什么会差几毫米",
-      "titleEN": "Why the same landmark can shift by millimetres",
-      "blurbCN": "标注也有不确定性；模型误差要跟人的误差一起看。",
-      "blurbEN": "Annotations vary. Compare model error with human variation.",
-      "steps": [
-        {
-          "kicker": "标注误差 · ANNOTATION VARIATION",
-          "art": "landmark-error",
-          "alt": "示意图：同一个 landmark 的不同次标注会相差几毫米；同一医生重复约 3.4 毫米，不同医生约 4.6 毫米。",
-          "titleCN": "参考点，也不是完美真值",
-          "titleEN": "Even a reference point can move.",
-          "detailCN": "在这个数据集的 10 例检查里：同一位医生重复标，平均差约 3.4 mm；不同医生之间约 4.6 mm。",
-          "detailEN": "In a 10-case subset of this dataset, repeat annotations by the same operator differed by about 3.4 mm on average; different operators by about 4.6 mm.",
-          "noteCN": "这不是说 CT 不准；是 3D 点的定义和手工落点有不确定性。",
-          "noteEN": "That does not mean CT is inaccurate; the definition and manual placement of a 3-D point are uncertain.",
-          "terms": [
-            "inter-observer",
-            "landmark"
-          ]
-        },
-        {
-          "kicker": "热图 · HEATMAP",
-          "art": "heatmap-peak",
-          "alt": "示意图：网格状热图里最亮的峰值被圈出，标为预测的 landmark 位置。",
-          "titleCN": "热图最亮处 = 预测点",
-          "titleEN": "The brightest peak is the predicted point.",
-          "detailCN": "landmark 模型给每个体素打分；最亮的峰，就是它预测的 3D 坐标。",
-          "detailEN": "A landmark model scores every voxel; the brightest peak is its predicted 3-D coordinate.",
-          "noteCN": "把预测点和参考点相比，用毫米报告误差；每个点都要看。",
-          "noteEN": "Compare the prediction with the reference in millimetres—and look at every point.",
-          "terms": [
-            "heatmap",
-            "landmark"
-          ]
-        }
-      ],
-      "quiz": {
-        "questionCN": "模型输出一张 landmark 热图，最亮的峰值通常代表什么？",
-        "questionEN": "A landmark model outputs a heatmap. What does its brightest peak usually represent?",
-        "options": [
-          {
-            "cn": "预测的 landmark 位置",
-            "en": "The predicted landmark position",
-            "correct": true
-          },
-          {
-            "cn": "疾病的严重程度",
-            "en": "How severe a disease is",
-            "correct": false
-          },
-          {
-            "cn": "CT 的层厚",
-            "en": "The CT slice thickness",
-            "correct": false
-          }
-        ],
-        "correctCN": "对：峰值被取作预测的 3D 坐标。",
-        "correctEN": "Yes: the peak is taken as the predicted 3-D coordinate.",
-        "wrongCN": "再想想：热图每个体素是“这里像不像 landmark”的分数，不是疾病或层厚。",
-        "wrongEN": "Try again: each voxel is scored for being the landmark—not for disease or slice thickness."
-      },
-      "takeaways": [
-        {
-          "cn": "同一个点的标注本身也会差几毫米；模型误差要和人的误差一起解释。",
-          "en": "Even the reference point varies by millimetres; interpret model error alongside human variation."
-        },
-        {
-          "cn": "热图最亮的峰值给预测坐标；把预测和参考点比，用 mm 报告误差。",
-          "en": "The brightest heatmap peak gives the predicted coordinate; compare it with the reference in mm."
         }
       ]
     }

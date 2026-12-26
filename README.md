@@ -1,14 +1,15 @@
-# 胸 CT 五分钟 · Chest CT in Five
+# 影像解剖五分钟 · Imaging Anatomy in Five
 
-为「解码人体三维解剖指纹与解剖信息学」课题准备的胸部 CT 入门学习网站：
-中文理解 + 英文术语 + 双语语音 + 配图，一次只学一个概念。
+面向影像解剖与读片入门的独立学习网站：
+按部位和影像方式组织，中文理解 + 英文术语 + 双语语音 + 配图，一次只学一个概念。
 
 **在线访问：<https://yanan-ji.github.io/chest-ct-in-five/>**
 
-- 5 个模块 · 21 节短课 · 88 个学习屏 · 55 个术语卡
-- 前四课用真实 CT 切片讲方位、CT 值、体积和胸部区域
+- 4 个模块 · 16 节短课 · 68 个学习屏 · 44 个术语卡
+- 影像基础 / 胸部 · CT / 骨盆 · CT / 读片辅助
+- 前四课用真实 CT 切片讲方位、CT 值、窗技术和胸部区域
 - 动态读片器：584 张 CT 切片、三切面、肺叶高亮
-- 课程内交互标注、骨盆 landmark 模块
+- 目前以 CT 为主；MRI、超声等会按同一结构逐步加入
 
 ## 使用
 
@@ -43,12 +44,12 @@
   原始论文：Wasserthal J, Breit HC, Meyer MT, et al. *TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images*.
   Radiology: Artificial Intelligence. 2023;5(5):e230024. DOI: 10.1148/ryai.230024。
   数据集：<https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite>
-- 骨骼课程 CT / mask / landmark：**MedPelvis3D v4.0.0**，病例 `600001`，CC BY 4.0。
+- 骨盆 CT 图：**MedPelvis3D v4.0.0**，病例 `600001`，CC BY 4.0。
   DOI: 10.5281/zenodo.23290740 ｜ <https://zenodo.org/records/23290740>
 - 前四课真实 CT 图：同样来自 TotalSegmentator-CT-Lite `s1278`（CC BY 4.0）的 CT 与公开 mask；`assets/ct-lessons/` 内有逐图说明。
 - 心脏解剖插画：Patrick J. Lynch，*Heart anterior exterior view*，CC BY 2.5，Wikimedia Commons。
   <https://commons.wikimedia.org/wiki/File:Heart_anterior_exterior_view.jpg>
-- 其余示意图（`two-trees.svg`、`paired-bronchus.svg`、`left-atrium.svg` 等）为本项目原创 SVG，仅作教学示意；部分早期示意已不再用于首屏。
+- 其余示意图（`two-trees.svg`、`paired-bronchus.svg`、`left-atrium.svg` 等）为本站原创 SVG，仅作教学示意；部分早期示意已不再用于首屏。
 - 语音：macOS 系统语音 `Tingting` / `Samantha` 合成，供本地学习样片使用。
 
 本仓库内容归原作者所有；第三方素材以其各自许可为准。

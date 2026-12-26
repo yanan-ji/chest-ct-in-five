@@ -17,23 +17,23 @@ window.GLOSSARY = {
     },
     {
       "id": "research",
-      "cn": "研究概念",
-      "en": "Research concepts"
+      "cn": "影像技术",
+      "en": "Imaging techniques"
     },
     {
       "id": "pelvis",
-      "cn": "骨骼与 landmark",
-      "en": "Bones & landmarks"
+      "cn": "骨盆解剖",
+      "en": "Pelvis anatomy"
     }
   ],
   "terms": [
     {
       "id": "axial",
       "category": "imaging",
-      "cn": "轴位",
-      "en": "axial",
-      "defCN": "横断面方向，像从脚底往上看身体的一层。",
-      "defEN": "A cross-sectional view, read as if looking up from the feet."
+      "cn": "横断位（轴位）",
+      "en": "axial (transverse)",
+      "defCN": "横断方向的切面，也称轴位；像从脚底往上看身体的一层。",
+      "defEN": "A transverse plane, also called axial; read as if looking up from the feet."
     },
     {
       "id": "coronal",
@@ -332,68 +332,12 @@ window.GLOSSARY = {
       "defEN": "Assigning labels to image voxels, such as vessel, airway or lung."
     },
     {
-      "id": "centerline",
-      "category": "research",
-      "cn": "中心线",
-      "en": "centerline",
-      "defCN": "沿管状结构中心提取的细线，用来表示走行和分支。",
-      "defEN": "A thin line through the centre of a tubular structure, describing its course and branching."
-    },
-    {
-      "id": "graph",
-      "category": "research",
-      "cn": "图",
-      "en": "graph",
-      "defCN": "由节点和边组成的结构；课题中常把分叉点作节点、血管段作边。",
-      "defEN": "A structure of nodes and edges; here branch points are nodes and vessel segments are edges."
-    },
-    {
-      "id": "genotype",
-      "category": "research",
-      "cn": "基因型",
-      "en": "genotype",
-      "defCN": "一个人的遗传信息。",
-      "defEN": "A person’s inherited genetic information."
-    },
-    {
-      "id": "phenotype",
-      "category": "research",
-      "cn": "表型",
-      "en": "phenotype",
-      "defCN": "可观察或可测量的特征，例如血管的形态。",
-      "defEN": "An observable or measurable trait, such as vessel morphology."
-    },
-    {
-      "id": "heritability",
-      "category": "research",
-      "cn": "遗传度",
-      "en": "heritability",
-      "defCN": "群体中表型差异与遗传差异相关的比例；不是某个人的命运百分比。",
-      "defEN": "The proportion of population variation associated with genetic variation; not a personal fate score."
-    },
-    {
-      "id": "gwas",
-      "category": "research",
-      "cn": "全基因组关联研究",
-      "en": "GWAS",
-      "defCN": "在群体中寻找常见遗传变异与表型的统计关联。",
-      "defEN": "A genomic study that tests statistical associations between common variants and traits."
-    },
-    {
       "id": "modality",
       "category": "research",
       "cn": "成像模态",
       "en": "modality",
       "defCN": "成像方式，例如 CT、MRI。",
       "defEN": "A type of imaging, such as CT or MRI."
-    },
-    {
-      "id": "anatomical-fingerprint",
-      "category": "research",
-      "cn": "解剖指纹",
-      "en": "anatomical fingerprint",
-      "defCN": "人体三维解剖中，可能长期稳定、分布广泛的个体信息。",
-      "defEN": "Potentially stable, distributed identity information encoded in 3D human anatomy."
     },
     {
       "id": "bone-window",
@@ -434,38 +378,6 @@ window.GLOSSARY = {
       "en": "acetabulum",
       "defCN": "髋骨外侧的杯状窝，包住股骨头，形成髋关节。",
       "defEN": "The cup-shaped socket of the hip bone that holds the femoral head and forms the hip joint."
-    },
-    {
-      "id": "landmark",
-      "category": "pelvis",
-      "cn": "解剖标志点",
-      "en": "anatomical landmark",
-      "defCN": "骨头上可重复定位、有固定名字的三维点，用于测量、配准和模型评估。",
-      "defEN": "A named, repeatable 3-D point on anatomy, used for measurement, registration and evaluation."
-    },
-    {
-      "id": "asis",
-      "category": "pelvis",
-      "cn": "髂前上棘",
-      "en": "anterior superior iliac spine (ASIS)",
-      "defCN": "髂骨前方容易摸到的一个骨突；本数据集的一个 landmark。",
-      "defEN": "The prominent front point of the ilium; one of this dataset’s landmarks."
-    },
-    {
-      "id": "heatmap",
-      "category": "pelvis",
-      "cn": "热图",
-      "en": "heatmap",
-      "defCN": "给每个体素打一个分数的图；在 landmark 模型里，最亮的峰常被取作预测点。",
-      "defEN": "A map of per-voxel scores; in landmark models, the brightest peak is often taken as the predicted point."
-    },
-    {
-      "id": "inter-observer",
-      "category": "pelvis",
-      "cn": "观察者间差异",
-      "en": "inter-observer variability",
-      "defCN": "不同标注者或医生对同一点回答的差异；本数据集报告的 57 点平均约 4.56 mm。",
-      "defEN": "Variation between different annotators for the same point; about 4.56 mm on average for the reported 57 landmarks."
     }
   ]
 };

@@ -179,7 +179,6 @@
     "bone-window-detail": "assets/bone/bone-window-detail.webp",
     "pelvis-bones-labelmap": "assets/bone/pelvis-bones-labelmap.webp",
     "pelvis-acetabulum": "assets/bone/pelvis-acetabulum.webp",
-    "landmark-overview": "assets/bone/landmark-overview.webp",
     "ct-orientation-axial": "assets/ct-lessons/ct-orientation-axial.webp",
     "ct-orientation-planes": "assets/ct-lessons/ct-orientation-planes.webp",
     "ct-orientation-landmarks": "assets/ct-lessons/ct-orientation-landmarks.webp",
@@ -516,7 +515,7 @@
               </div>
               <div class="copy-pane">
                 <div class="eyebrow"><span>${pad(info.number)}</span><span>完成 · ONE THING</span></div>
-                <h2 id="lesson-done-title" tabindex="-1">${done ? "这一课，完成了" : "今天，记住这一件事"}</h2>
+                <h2 id="lesson-done-title" tabindex="-1">${done ? "本课完成" : "本课要点"}</h2>
                 <p class="translation">${done ? "Lesson complete. One thing to keep." : "One thing to keep from this lesson."}</p>
                 ${listenRow(audioBase)}
                 <div class="takeaway">${takeaways}</div>
@@ -536,7 +535,7 @@
     }
 
     app.innerHTML = `<div class="lesson-view">${nav}${body}</div>`;
-    document.title = `${lesson.titleCN} · 胸 CT 五分钟`;
+    document.title = `${lesson.titleCN} · 影像解剖五分钟`;
     currentAudioBase = audioBase;
 
     if (state.soundOn) playAudioBase(audioBase, "both");
@@ -621,10 +620,10 @@
       <div class="home-view">
         <section class="home-hero" aria-labelledby="home-title">
           <div class="hero-copy">
-            <div class="eyebrow"><span class="eyebrow-pill">${orderedLessons.length} 节短课</span><span>胸部 CT · 入门小课</span></div>
-            <h1 id="home-title" tabindex="-1">每天 5 分钟，<br><span class="soft-ink">看懂胸部 CT</span></h1>
-            <p class="cover-en">Five minutes a day. Read the chest CT.</p>
-            <p class="home-lede">把胸部 CT、报告里的术语、课题背后的医学概念，拆成 ${orderedLessons.length} 个 5 分钟小课。<br><span class="en-detail">Small lessons on chest CT, report language and the science behind the project.</span></p>
+            <div class="eyebrow"><span class="eyebrow-pill">${orderedLessons.length} 节短课</span><span>影像解剖 · 读片入门</span></div>
+            <h1 id="home-title" tabindex="-1">每天 5 分钟，<br><span class="soft-ink">看懂影像解剖</span></h1>
+            <p class="cover-en">${esc(course.meta.taglineEN)}</p>
+            <p class="home-lede">按部位和影像方式，把教材里的影像解剖与读片要点拆成 ${orderedLessons.length} 个 5 分钟小课。<br><span class="en-detail">Imaging anatomy and image reading, one small lesson at a time.</span></p>
             <div class="hero-meta"><span>听</span><span>·</span><span>看</span><span>·</span><span>点一下</span><span class="hero-meta-en">Listen · Look · Tap</span></div>
           </div>
           <aside class="today-card" aria-labelledby="today-title">
@@ -680,10 +679,10 @@
           ${allDone ? `<div class="all-done-banner"><span class="all-done-mark">✓</span><div><strong>${orderedLessons.length} / ${orderedLessons.length} 全部完成</strong><span>你可以重听任意一课，或去术语表复习。</span></div><a class="text-btn" href="#/glossary">去术语表 <span>Glossary</span></a></div>` : ""}
         </section>
 
-        <p class="home-footnote">这是课题入门线，不是执业医护课程。示意图只帮助记概念；真实影像才是学习对象。</p>
+        <p class="home-footnote">这是影像解剖与读片入门线，不是执业医护课程。示意图只帮助记概念；真实影像才是学习对象。</p>
       </div>`;
 
-    document.title = "胸 CT 五分钟 · Chest CT in Five";
+    document.title = "影像解剖五分钟 · Imaging Anatomy in Five";
   }
 
   function glossaryCard(term) {
@@ -714,8 +713,8 @@
       <div class="glossary-view">
         <div class="glossary-head">
           <div class="eyebrow"><span>GLOSSARY</span><span>术语表</span></div>
-          <h1 tabindex="-1">把黑话变成人话</h1>
-          <p class="glossary-lede">这个词在胸部 CT 或课题里是什么意思？<br><span class="en-detail">Tap the speaker to hear a term in Chinese and English.</span></p>
+          <h1 tabindex="-1">影像解剖与读片术语</h1>
+          <p class="glossary-lede">这个词在影像解剖或读片里是什么意思？<br><span class="en-detail">Tap the speaker to hear a term in Chinese and English.</span></p>
         </div>
         <div class="glossary-tools">
           <label class="sr-only" for="glossarySearch">搜索术语</label>
@@ -730,7 +729,7 @@
         <p class="glossary-empty" id="glossaryEmpty" hidden>没有找到这个词。<br><span class="en-detail">No matching term. Try another word.</span></p>
       </div>`;
 
-    document.title = "术语表 · 胸 CT 五分钟";
+    document.title = "术语表 · 影像解剖五分钟";
     applyGlossaryFilter();
   }
 
@@ -973,7 +972,7 @@
         </div>
       </div>`;
 
-    document.title = "动态读片 · 胸 CT 五分钟";
+    document.title = "动态读片 · 影像解剖五分钟";
     applyViewerSlice(viewerState.plane, index);
   }
 
