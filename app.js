@@ -179,7 +179,20 @@
     "bone-window-detail": "assets/bone/bone-window-detail.webp",
     "pelvis-bones-labelmap": "assets/bone/pelvis-bones-labelmap.webp",
     "pelvis-acetabulum": "assets/bone/pelvis-acetabulum.webp",
-    "landmark-overview": "assets/bone/landmark-overview.webp"
+    "landmark-overview": "assets/bone/landmark-overview.webp",
+    "ct-orientation-axial": "assets/ct-lessons/ct-orientation-axial.webp",
+    "ct-orientation-planes": "assets/ct-lessons/ct-orientation-planes.webp",
+    "ct-orientation-landmarks": "assets/ct-lessons/ct-orientation-landmarks.webp",
+    "ct-density-hu": "assets/ct-lessons/ct-density-hu.webp",
+    "ct-density-windows": "assets/ct-lessons/ct-density-windows.webp",
+    "ct-density-three-windows": "assets/ct-lessons/ct-density-three-windows.webp",
+    "ct-volume-stack": "assets/ct-lessons/ct-volume-stack.webp",
+    "ct-volume-segmentation": "assets/ct-lessons/ct-volume-segmentation.webp",
+    "ct-volume-crosshair": "assets/ct-lessons/ct-volume-crosshair.webp",
+    "ct-chest-zones": "assets/ct-lessons/ct-chest-zones.webp",
+    "ct-chest-structures": "assets/ct-lessons/ct-chest-structures.webp",
+    "ct-chest-coronal": "assets/ct-lessons/ct-chest-coronal.webp",
+    "heart-anatomy-exterior": "assets/anatomy/heart-anterior-exterior.webp"
   };
 
   function artSrc(art) {
@@ -550,7 +563,8 @@
     const todayTarget = getTodayTarget();
     const lesson = todayTarget.info.lesson;
     const targetStep = todayTarget.step;
-    const currentCoverArt = lesson.steps[0].art;
+    // The cover is an actual CT slice, not a hand-drawn organ.
+    const currentCoverArt = "ct-orientation-axial";
 
     let kicker = "今日 5 分钟 · TODAY";
     let titleCN = lesson.titleCN;

@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "2.3.0",
+    "version": "2.4.0",
     "titleCN": "胸 CT 五分钟",
     "titleEN": "Chest CT in Five",
     "taglineCN": "每天 5 分钟，看懂胸部 CT",
@@ -95,8 +95,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "方位 · ORIENTATION",
-          "art": "orientation",
-          "alt": "轴位胸部示意图，标出 R、L、A、P 和三个平面。",
+          "art": "ct-orientation-axial",
+          "alt": "真实胸部 CT 轴位，标出 R/L、A/P 方位。",
           "titleCN": "轴位像，是从脚底往上看",
           "titleEN": "An axial slice is viewed from the feet.",
           "detailCN": "所以画面左边是患者的右侧；画面右边是患者的左侧。",
@@ -105,12 +105,15 @@ window.COURSE = {
           "noteEN": "Find the R and L markers first.",
           "terms": [
             "axial"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 轴位",
+          "artLabelEN": "real CT"
         },
         {
           "kicker": "三个平面 · THREE PLANES",
-          "art": "planes",
-          "alt": "三个切面示意图：轴位、冠状位、矢状位。",
+          "art": "ct-orientation-planes",
+          "alt": "同一份胸部 CT 的轴位、冠状位和矢状位真实切片。",
           "titleCN": "同一套数据，有三个标准切面",
           "titleEN": "One volume, three standard planes.",
           "detailCN": "轴位、冠状位、矢状位，是同一团数据的不同切法。",
@@ -120,6 +123,26 @@ window.COURSE = {
           "terms": [
             "coronal",
             "sagittal"
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 三切面",
+          "artLabelEN": "real CT"
+        },
+        {
+          "kicker": "再看一例 · CHECK AGAIN",
+          "art": "ct-orientation-landmarks",
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 轴位",
+          "artLabelEN": "real CT · axial",
+          "alt": "胸部 CT 轴位，标出脊柱、胸骨与前后方向：脊柱在画面后方，胸骨在前方。",
+          "titleCN": "再看一例：先找后方",
+          "titleEN": "Another example: find the back first.",
+          "detailCN": "脊柱在轴位的后方（画面下方），胸骨在前方（画面上方）。",
+          "detailEN": "The spine sits posteriorly (toward the bottom of the image); the sternum is anterior (top).",
+          "noteCN": "先用脊柱和胸骨确认方向，再找左右。",
+          "noteEN": "Use the spine and sternum to confirm orientation before checking left and right.",
+          "terms": [
+            "axial"
           ]
         }
       ],
@@ -167,8 +190,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "密度 · ATTENUATION",
-          "art": "density",
-          "alt": "从空气到骨的 CT 密度示意色阶，标出 HU 数值。",
+          "art": "ct-density-hu",
+          "alt": "真实胸部 CT 轴位，旁边有 HU 参考色阶：空气 -1000、水 0、骨 +1000。",
           "titleCN": "CT 的黑白，是密度",
           "titleEN": "CT shade reflects tissue density.",
           "detailCN": "空气很黑；骨和金属很白；水和软组织在中间。",
@@ -177,18 +200,41 @@ window.COURSE = {
           "noteEN": "CT attenuation is measured in Hounsfield units (HU): air is about −1000, water about 0.",
           "terms": [
             "hu"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · HU 参考",
+          "artLabelEN": "real CT"
         },
         {
           "kicker": "调窗 · WINDOWING",
-          "art": "windows-contrast",
-          "alt": "同一张示意 CT 用肺窗和纵隔窗显示时的不同效果。",
+          "art": "ct-density-windows",
+          "alt": "同一层真实胸部 CT：左边肺窗，右边纵隔窗。",
           "titleCN": "调窗，是换一种看法",
           "titleEN": "Windowing changes the view, not the data.",
           "detailCN": "同一张 CT，用肺窗看肺，用纵隔窗看软组织。",
           "detailEN": "The same scan can use a lung window or a mediastinal window.",
           "noteCN": "窗宽和窗位，决定哪些灰度被展开。",
           "noteEN": "Window width and level decide which greys are spread out.",
+          "terms": [
+            "window"
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 同层两窗",
+          "artLabelEN": "real CT"
+        },
+        {
+          "kicker": "再看一例 · THREE WINDOWS",
+          "art": "ct-density-three-windows",
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 三种窗",
+          "artLabelEN": "real CT · three windows",
+          "alt": "同一层胸部 CT 的三种显示窗，从左到右：肺窗、纵隔窗、骨窗。",
+          "titleCN": "再看一例：同一层，三扇窗",
+          "titleEN": "Another look: one slice, three windows.",
+          "detailCN": "肺窗看肺，纵隔窗看软组织，骨窗看骨；它们来自同一份数据。",
+          "detailEN": "Lung window for lung, mediastinal window for soft tissue, bone window for bone—all from the same data.",
+          "noteCN": "窗不是新的 CT，也不是不同病人。",
+          "noteEN": "A window is not a new scan or a different patient.",
           "terms": [
             "window"
           ]
@@ -238,8 +284,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "三维 · VOLUME",
-          "art": "volume",
-          "alt": "一叠轴位切片变成三维体积的示意图。",
+          "art": "ct-volume-stack",
+          "alt": "同一份胸部 CT 的六张轴位切片，从肺尖到肺底叠成体数据。",
           "titleCN": "CT 是一个体数据",
           "titleEN": "A CT scan is a volume of data.",
           "detailCN": "很多张切片叠在一起，每个小格叫体素 voxel。",
@@ -248,22 +294,47 @@ window.COURSE = {
           "noteEN": "Axial shows one level; coronal and sagittal cut the volume vertically.",
           "terms": [
             "voxel"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 切片堆叠",
+          "artLabelEN": "real CT"
         },
         {
           "kicker": "从体素到图 · REPRESENTATION",
-          "art": "volume",
-          "alt": "从 CT 切片、三维体积、血管图一步步压缩的示意图。",
+          "art": "ct-volume-segmentation",
+          "alt": "真实胸部 CT 轴位，叠加公开肺叶分割标签的彩色区域。",
           "titleCN": "解剖可以压缩成一张图",
           "titleEN": "Anatomy can be compressed into a graph.",
-          "detailCN": "分割得到血管掩膜；中心线把血管变细；分叉点做节点，血管段做边。",
-          "detailEN": "Segmentation gives a vessel mask; a centerline thins it; branch points become nodes and vessel segments become edges.",
+          "detailCN": "先给体素贴标签（分割），再把结构变细（中心线），最后用节点和边做成图。",
+          "detailEN": "Assign labels to voxels (segmentation), thin the structure (a centerline), then turn branch points into nodes and segments into edges.",
           "noteCN": "这就是课题里的“稀疏血管拓扑”。",
           "noteEN": "This is the “sparse vessel topology” used in the project.",
           "terms": [
             "segmentation",
             "centerline",
             "graph"
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 肺叶分割",
+          "artLabelEN": "real CT"
+        },
+        {
+          "kicker": "再看一例 · THREE VIEWS",
+          "art": "ct-volume-crosshair",
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 三平面定位",
+          "artLabelEN": "real CT · 3-plane crosshair",
+          "alt": "同一处体素在轴位、冠状位、矢状位三张真实 CT 中的十字线位置。",
+          "titleCN": "再看一例：同一个点，三个方向",
+          "titleEN": "Another look: one point, three views.",
+          "detailCN": "同一位置的体素，在轴位、冠状位、矢状位各有一个坐标。",
+          "detailEN": "One voxel has a coordinate in each view: axial, coronal and sagittal.",
+          "noteCN": "十字线只是提示：你看的是同一个 3D 点。",
+          "noteEN": "The crosshair simply shows that you are looking at the same 3-D point.",
+          "terms": [
+            "voxel",
+            "coronal",
+            "sagittal"
           ]
         }
       ],
@@ -307,8 +378,8 @@ window.COURSE = {
       "steps": [
         {
           "kicker": "五个区域 · FIVE ZONES",
-          "art": "chest-overview",
-          "alt": "胸部轴位示意图，用数字 1–5 标出胸壁、胸膜、肺、纵隔和气道。",
+          "art": "ct-chest-zones",
+          "alt": "真实胸部 CT 轴位，用数字 1–5 标出胸壁、胸膜、肺、纵隔和气道。",
           "titleCN": "从外到内，按层次看",
           "titleEN": "Read the chest from outside in.",
           "detailCN": "胸壁 → 胸膜 → 肺 → 纵隔。纵隔位于两肺之间。",
@@ -318,12 +389,15 @@ window.COURSE = {
           "terms": [
             "pleura",
             "mediastinum"
-          ]
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 轴位",
+          "artLabelEN": "real CT"
         },
         {
           "kicker": "不只看肺 · MORE THAN LUNGS",
-          "art": "chest-overview",
-          "alt": "胸部轴位示意图，显示肺、纵隔、心脏、气道和胸壁。",
+          "art": "ct-chest-structures",
+          "alt": "真实胸部 CT 轴位叠加公开分割：心脏、主动脉、气道和肺静脉用不同颜色标出。",
           "titleCN": "一张胸部 CT 不只看肺",
           "titleEN": "A chest CT is more than the lungs.",
           "detailCN": "还要看气道、肺血管、心脏、大血管、食管和淋巴结。",
@@ -332,6 +406,27 @@ window.COURSE = {
           "noteEN": "Recognize the region first, then the structure. Do not stare at one small spot.",
           "terms": [
             "trachea"
+          ],
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 分割标签",
+          "artLabelEN": "real CT"
+        },
+        {
+          "kicker": "再看一例 · CORONAL",
+          "art": "ct-chest-coronal",
+          "artTone": "dark",
+          "artLabelCN": "真实 CT · 冠状位",
+          "artLabelEN": "real CT · coronal",
+          "alt": "胸部 CT 冠状位，标出左右肺和中间的纵隔。",
+          "titleCN": "再看一例：换一个切面，纵隔还在中间",
+          "titleEN": "Another look: the mediastinum stays in the middle.",
+          "detailCN": "在冠状位上看，左右肺像两扇门，中间是纵隔。",
+          "detailEN": "In the coronal view the two lungs sit on either side; the mediastinum stays in the middle.",
+          "noteCN": "切面变了，区域关系没变。",
+          "noteEN": "The view changes; the regional relationships do not.",
+          "terms": [
+            "mediastinum",
+            "coronal"
           ]
         }
       ],
@@ -374,19 +469,22 @@ window.COURSE = {
       "blurbEN": "Pulmonary arteries go to the lungs; veins return to the left atrium.",
       "steps": [
         {
-          "kicker": "肺循环 · PULMONARY CIRCULATION",
-          "art": "two-trees",
-          "alt": "简化肺部正面图：蓝色肺动脉树和珊瑚色肺静脉树。",
-          "titleCN": "肺里有两套血管",
-          "titleEN": "The lungs have two vessel trees.",
-          "detailCN": "肺动脉把血从右心室带到肺；肺静脉把氧合血送回左心房。",
-          "detailEN": "Pulmonary arteries carry blood from the right ventricle to the lungs; pulmonary veins return oxygenated blood to the left atrium.",
-          "noteCN": "示意配色：蓝=肺动脉，珊瑚色=肺静脉。",
-          "noteEN": "Teaching colours: blue is pulmonary artery, coral is pulmonary vein.",
+          "kicker": "真实心脏 · REAL HEART",
+          "art": "heart-anatomy-exterior",
+          "alt": "正常心脏前面观的医学插图：可见心房、心室和连接的大血管；用于说明心脏的真实形态。",
+          "titleCN": "先看真实的心脏",
+          "titleEN": "First look at a real heart.",
+          "detailCN": "右心室把血送进肺动脉；肺静脉把氧合血送回左心房。",
+          "detailEN": "The right ventricle sends blood into the pulmonary arteries; pulmonary veins return oxygenated blood to the left atrium.",
+          "noteCN": "这是正常心脏前面观的医学插图；下一步再把两套血管树拆开看。",
+          "noteEN": "This is a normal heart in anterior view. Next we will separate the two vessel trees.",
           "terms": [
             "pulmonary-artery",
             "pulmonary-vein"
-          ]
+          ],
+          "artTone": "soft",
+          "artLabelCN": "真实解剖插图 · 心脏前面观",
+          "artLabelEN": "Patrick J. Lynch · CC BY 2.5"
         },
         {
           "kicker": "两条路线 · TWO ROUTES",

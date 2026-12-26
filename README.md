@@ -5,7 +5,8 @@
 
 **在线访问：<https://yanan-ji.github.io/chest-ct-in-five/>**
 
-- 5 个模块 · 21 节短课 · 55 个术语卡
+- 5 个模块 · 21 节短课 · 88 个学习屏 · 55 个术语卡
+- 前四课用真实 CT 切片讲方位、CT 值、体积和胸部区域
 - 动态读片器：584 张 CT 切片、三切面、肺叶高亮
 - 课程内交互标注、骨盆 landmark 模块
 
@@ -44,7 +45,10 @@
   数据集：<https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite>
 - 骨骼课程 CT / mask / landmark：**MedPelvis3D v4.0.0**，病例 `600001`，CC BY 4.0。
   DOI: 10.5281/zenodo.23290740 ｜ <https://zenodo.org/records/23290740>
-- 其余示意图（`two-trees.svg`、`paired-bronchus.svg`、`left-atrium.svg` 等）为本项目原创 SVG，仅作教学示意。
+- 前四课真实 CT 图：同样来自 TotalSegmentator-CT-Lite `s1278`（CC BY 4.0）的 CT 与公开 mask；`assets/ct-lessons/` 内有逐图说明。
+- 心脏解剖插画：Patrick J. Lynch，*Heart anterior exterior view*，CC BY 2.5，Wikimedia Commons。
+  <https://commons.wikimedia.org/wiki/File:Heart_anterior_exterior_view.jpg>
+- 其余示意图（`two-trees.svg`、`paired-bronchus.svg`、`left-atrium.svg` 等）为本项目原创 SVG，仅作教学示意；部分早期示意已不再用于首屏。
 - 语音：macOS 系统语音 `Tingting` / `Samantha` 合成，供本地学习样片使用。
 
 本仓库内容归原作者所有；第三方素材以其各自许可为准。
