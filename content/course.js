@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.0.0",
+    "version": "3.1.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",

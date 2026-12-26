@@ -14,6 +14,9 @@
   const footerCount = document.getElementById("footerCount");
   const resetBtn = document.getElementById("resetBtn");
   const liveAnnouncer = document.getElementById("liveAnnouncer");
+  const artDialog = document.getElementById("artDialog");
+  const artDialogImage = document.getElementById("artDialogImage");
+  const artDialogCaption = document.getElementById("artDialogCaption");
 
   const STORAGE_KEY = "chest-ct-five-v2";
   const LEGACY_KEY = "chest-ct-five-sample-v1";
@@ -327,6 +330,7 @@
             ${rings}
           </svg>
         </figure>
+        ${artZoomButton()}
         <div class="annotation-prompt">
           <p><strong>先自己找：</strong>哪个是支气管？哪个是肺动脉？</p>
           <button class="annotation-show-btn" type="button" data-annotation-show>显示标注 <span>Show labels</span></button>
@@ -338,6 +342,8 @@
         </div>
       </div>`;
   }
+
+  const artZoomButton = () => `<button class="art-zoom-btn" type="button" data-art-zoom aria-label="放大影像">放大 <span>Enlarge</span></button>`;
 
   function artPane(step) {
     if (step.art === "ct-pair" && step.annotations && ctAnnotations[step.annotations]) {
@@ -354,6 +360,7 @@
               <circle class="ct-ring ct-ring--artery" cx="704" cy="479" r="55"></circle>
             </svg>
           </figure>
+          ${artZoomButton()}
           ${termRow(step.terms)}
         </div>`;
     }
@@ -364,6 +371,7 @@
       <div class="art-pane ${dark ? "art-pane--dark" : "art-pane--soft"}">
         <div class="art-tag ${dark ? "art-tag--dark" : ""}">${esc(tagCN)} <span>${esc(tagEN)}</span></div>
         <img class="art-img art-img--large" src="${artSrc(step.art)}" alt="${esc(step.alt)}">
+        ${artZoomButton()}
         ${termRow(step.terms)}
       </div>`;
   }
@@ -990,6 +998,7 @@
 
   function render() {
     stopAudio();
+    if (artDialog && artDialog.open) artDialog.close();
     const route = parseHash();
     if (!route) {
       history.replaceState(null, "", "#/home");
@@ -1074,6 +1083,18 @@
   app.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+
+    const zoomButton = target.closest("[data-art-zoom]");
+    if (zoomButton) {
+      const image = zoomButton.closest(".art-pane")?.querySelector("img[alt]");
+      if (image && artDialog && artDialogImage) {
+        artDialogImage.src = image.currentSrc || image.src;
+        artDialogImage.alt = image.alt;
+        if (artDialogCaption) artDialogCaption.textContent = image.alt;
+        artDialog.showModal();
+      }
+      return;
+    }
 
     const termLangButton = target.closest("[data-term-lang]");
     if (termLangButton) {
@@ -1231,6 +1252,14 @@
     updateTodayUI();
     render();
   });
+
+  if (artDialog) {
+    artDialog.addEventListener("click", (event) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (target === artDialog || target.closest("[data-art-close]")) artDialog.close();
+    });
+  }
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) stopAudio();

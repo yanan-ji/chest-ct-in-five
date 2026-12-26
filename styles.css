@@ -1909,3 +1909,102 @@ body { font-size: 17px; }
   .annotation-audio-btn { min-height: 33px; font-size: 12px; }
   .annotation-audio-group { margin-left: 0; }
 }
+
+/* v3.1 reading layout: let the image lead and keep secondary type compact. */
+.copy-pane .eyebrow { margin-bottom: 12px; font-size: 11px; letter-spacing: .12em; }
+.copy-pane h2 { max-width: 100%; margin-bottom: 8px; font-size: clamp(28px, 2.45vw, 36px); line-height: 1.24; letter-spacing: -.025em; }
+.copy-pane .translation { margin-bottom: 14px; font-size: clamp(17px, 1.45vw, 21px); }
+.copy-pane .detail { font-size: 17px; line-height: 1.62; }
+.copy-pane .micro-note { font-size: 13.5px; line-height: 1.55; }
+.copy-pane .listen-row { margin-bottom: 16px; }
+.copy-pane .nav-row { padding-top: 16px; }
+.lesson-toolbar { font-size: 12px; }
+.step-count { font-size: 12px; }
+
+@media (min-width: 881px) {
+  .lesson-screen:not(.quiz-screen):not(.done-screen) .lesson-card {
+    grid-template-columns: minmax(0, 1.64fr) minmax(300px, .9fr);
+    min-height: 660px;
+  }
+  .lesson-screen:not(.quiz-screen):not(.done-screen) .art-pane {
+    min-height: 660px;
+    padding: 22px 26px 20px;
+  }
+  .lesson-screen:not(.quiz-screen):not(.done-screen) .art-img {
+    max-height: none;
+    margin: 12px 0 8px;
+  }
+  .lesson-screen:not(.quiz-screen):not(.done-screen) .copy-pane {
+    padding: 34px 30px 24px 32px;
+  }
+}
+
+@media (max-width: 880px) {
+  .lesson-screen:not(.quiz-screen):not(.done-screen) .art-pane { padding: 18px 14px 14px; }
+  .lesson-screen:not(.quiz-screen):not(.done-screen) .art-img { max-height: min(62vh, 480px); min-height: 0; margin: 10px 0 6px; }
+  .lesson-screen:not(.quiz-screen):not(.done-screen) .copy-pane { padding: 24px 20px 18px; }
+  .copy-pane h2 { font-size: clamp(26px, 5.4vw, 32px); }
+  .copy-pane .translation { font-size: 18px; }
+  .copy-pane .detail { font-size: 16px; }
+  .copy-pane .micro-note { font-size: 13px; }
+}
+
+.art-zoom-btn {
+  position: absolute;
+  top: 22px;
+  right: 24px;
+  z-index: 5;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  min-height: 34px;
+  padding: 7px 12px;
+  border: 1px solid rgba(188, 171, 143, .65);
+  border-radius: 999px;
+  background: rgba(250, 246, 236, .94);
+  color: #273938;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .12);
+}
+.art-zoom-btn span { color: #6e7a72; font-size: 10px; font-weight: 500; }
+.art-zoom-btn:hover { border-color: #5c7c78; background: #fffdf7; }
+.art-zoom-btn:focus-visible { outline: 3px solid #e6b65f; outline-offset: 3px; }
+
+@media (max-width: 880px) {
+  .art-zoom-btn { top: 15px; right: 14px; }
+}
+
+.art-dialog {
+  width: min(96vw, 1500px);
+  max-width: none;
+  max-height: 96vh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: #071011;
+  color: #f5ead7;
+  overflow: hidden;
+}
+.art-dialog::backdrop { background: rgba(5, 13, 15, .88); backdrop-filter: blur(4px); }
+.art-dialog-inner { position: relative; display: flex; flex-direction: column; align-items: center; padding: 18px; }
+.art-dialog-inner img { display: block; width: auto; height: auto; max-width: min(90vw, 1400px); max-height: 80vh; object-fit: contain; }
+.art-dialog-caption { max-width: 1000px; margin: 12px 0 0; color: #d9cdb9; font-size: 13px; line-height: 1.5; text-align: center; }
+.art-dialog-close {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
+  min-height: 34px;
+  padding: 7px 13px;
+  border: 1px solid rgba(240, 222, 190, .45);
+  border-radius: 999px;
+  background: rgba(7, 16, 17, .82);
+  color: #f8eedc;
+  font-size: 12px;
+  cursor: pointer;
+}
+.art-dialog-close span { margin-left: 4px; color: #c6b8a2; font-size: 10px; }
+.art-dialog-close:hover { background: #1b3234; }
