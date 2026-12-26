@@ -5,6 +5,7 @@
   const glossary = window.GLOSSARY;
   const ctViewer = window.CT_VIEWER;
   const mriViewer = window.MRI_VIEWER || null;
+  const abdomenViewer = window.ABDOMEN_VIEWER || null;
   const ctAnnotations = window.CT_ANNOTATIONS || {};
   const placement = window.PLACEMENT || { titleCN: "分诊小测", titleEN: "Placement check", introCN: "", introEN: "", questions: [] };
   if (!course || !glossary || !ctViewer) return;
@@ -86,7 +87,8 @@
   let glossaryUI = { query: "", category: "all" };
   let browseFilter = { region: "all", modality: "all" };
   let placementState = { answers: {}, submitted: false };
-  let viewerState = { plane: "axial", lobe: "none", index: {}, modality: "CT" };
+  let viewerState = { plane: "axial", lobe: "none", index: {}, dataset: "chest-ct" };
+  const viewerDatasets = { "chest-ct": ctViewer, "brain-mri": mriViewer, "abdomen-ct": abdomenViewer };
   const viewerPreloaded = new Set();
   const viewerLessonIds = new Set([
     "orientation", "density", "volume", "chest-overview",
@@ -738,7 +740,7 @@
           <span class="viewer-banner-copy">
             <span class="viewer-banner-kicker">NEW · DYNAMIC READING</span>
             <strong>动态读片：把 CT 一页一页滑过去</strong>
-            <span>3 个切面 · ${Object.values(viewerData().planes).reduce((sum, p) => sum + p.count, 0)} 张切片 · 可高亮右肺、左肺和五个肺叶</span>
+            <span>胸部 CT · 脑 MRI · 腹部 CT · 三切面滑动</span>
           </span>
           <span class="viewer-banner-arrow" aria-hidden="true">→</span>
         </a>
@@ -929,7 +931,13 @@
   }
 
   function viewerData() {
-    return viewerState.modality === "MRI" && mriViewer ? mriViewer : ctViewer;
+    return viewerDatasets[viewerState.dataset] || ctViewer;
+  }
+
+  function viewerLabel(data) {
+    const region = data.meta.regionCN;
+    const mod = data.meta.modalityCN || "CT";
+    return region ? `${region} ${mod}` : mod;
   }
 
   function viewerLobe(id) {
@@ -1022,7 +1030,7 @@
 
     const landmark = viewerLandmark(plane, safeIndex);
     image.src = assetUrl(plane.images[safeIndex]);
-    image.alt = `${plane.nameCN} ${viewerData().meta.modalityCN || "CT"} 教学示例，第 ${safeIndex + 1} / ${plane.count} 张${landmark ? `，${landmark.cn}` : ""}`;
+    image.alt = `${plane.nameCN} ${viewerLabel(viewerData())} 教学示例，第 ${safeIndex + 1} / ${plane.count} 张${landmark ? `，${landmark.cn}` : ""}`;
     overlay.setAttribute("viewBox", `0 0 ${plane.width} ${plane.height}`);
     const d = viewerPathFor(plane, safeIndex, viewerState.lobe);
     path.setAttribute("d", d);
@@ -1064,8 +1072,9 @@
   function renderViewer() {
     currentAudioBase = null;
     const data = viewerData();
-    const isMRI = viewerState.modality === "MRI";
-    const modalityLabel = data.meta.modalityCN || "CT";
+    const isMRI = data === mriViewer;
+    const showLobes = data.lobes.length > 1;
+    const modalityLabel = viewerLabel(data);
     const plane = data.planes[viewerState.plane] || data.planes.axial;
     viewerState.plane = Object.keys(data.planes).find((id) => data.planes[id] === plane);
     const index = Math.max(0, Math.min(viewerState.index[viewerState.plane] ?? plane.defaultIndex, plane.count - 1));
@@ -1092,18 +1101,32 @@
       ? plane.landmarks.map((item) => `<button class="viewer-jump${item.index === index ? " is-active" : ""}" type="button" data-viewer-jump="${item.index}" aria-pressed="${item.index === index}">${esc(item.cn)} <span>${esc(item.en)}</span></button>`).join("")
       : '<p class="viewer-empty">这个切面没有预设跳转点，直接拖动滑块。</p>';
 
+    const datasetTab = (key, label, enabled) => {
+      if (!enabled) return `<button class="modality-tab is-planned" type="button" disabled>${label} <span>待加入</span></button>`;
+      const active = viewerState.dataset === key;
+      return `<button class="modality-tab${active ? " is-active" : ""}" type="button" data-viewer-dataset="${key}" aria-pressed="${active}">${label}</button>`;
+    };
     const modalityTabs = `
-          <div class="viewer-modality" role="group" aria-label="影像方式">
-            <button class="modality-tab${viewerState.modality === "CT" ? " is-active" : ""}" type="button" data-viewer-modality="CT" aria-pressed="${viewerState.modality === "CT"}">CT</button>
-            ${mriViewer ? `<button class="modality-tab${viewerState.modality === "MRI" ? " is-active" : ""}" type="button" data-viewer-modality="MRI" aria-pressed="${viewerState.modality === "MRI"}">MRI</button>` : `<button class="modality-tab is-planned" type="button" disabled>MRI <span>待加入</span></button>`}
-            <button class="modality-tab is-planned" type="button" disabled>超声 <span>待加入</span></button>
+          <div class="viewer-modality" role="group" aria-label="部位与影像方式">
+            ${datasetTab("chest-ct", "胸部 CT", true)}
+            ${datasetTab("abdomen-ct", "腹部 CT", Boolean(abdomenViewer))}
+            ${datasetTab("brain-mri", "脑 MRI", Boolean(mriViewer))}
+            ${datasetTab("us", "超声", false)}
           </div>`;
 
-    const lede = isMRI
-      ? '当前为脑 MRI（T1 加权）：拖滑块或按 ← → 看不同层面。<br><span class="en-detail">Currently brain T1 MRI: scroll through slices.</span>'
-      : '当前为胸部 CT：拖滑块或按 ← → 看不同层面，点肺叶看范围。<br><span class="en-detail">Currently chest CT: scroll, switch planes, highlight lobes.</span>';
+    const ledeCN = viewerState.dataset === "brain-mri"
+      ? "当前为脑 MRI（T1 加权）：拖滑块或按 ← → 看不同层面。"
+      : viewerState.dataset === "abdomen-ct"
+        ? "当前为腹部 CT：拖滑块或按 ← → 看不同层面，点器官看范围。"
+        : "当前为胸部 CT：拖滑块或按 ← → 看不同层面，点肺叶看范围。";
+    const ledeEN = viewerState.dataset === "brain-mri"
+      ? "Currently brain T1 MRI: scroll through slices."
+      : viewerState.dataset === "abdomen-ct"
+        ? "Currently abdomen CT: scroll, switch planes, highlight organs."
+        : "Currently chest CT: scroll, switch planes, highlight lobes.";
+    const lede = `${ledeCN}<br><span class="en-detail">${ledeEN}</span>`;
 
-    const lobePanel = isMRI ? "" : `
+    const lobePanel = !showLobes ? "" : `
             <section class="viewer-panel">
               <div class="eyebrow">HIGHLIGHT · 肺叶高亮</div>
               <div class="viewer-lobe-buttons">${lobeButtons}</div>
@@ -1112,9 +1135,11 @@
               <p class="viewer-visible" id="viewerVisibleLobes"></p>
             </section>`;
 
-    const sourceLink = isMRI
+    const sourceLink = viewerState.dataset === "brain-mri"
       ? `<a class="viewer-source-link" href="#/lesson/brain-mri/0">先学“脑 MRI” →</a>`
-      : `<a class="viewer-source-link" href="#/lesson/lobes-pleura/0">先学“肺叶与胸膜” →</a>`;
+      : viewerState.dataset === "chest-ct"
+        ? `<a class="viewer-source-link" href="#/lesson/lobes-pleura/0">先学“肺叶与胸膜” →</a>`
+        : `<span class="viewer-source-note">腹部课程待加入</span>`;
 
     app.innerHTML = `
       <div class="viewer-view">
@@ -1393,11 +1418,12 @@
       return;
     }
 
-    const modalityButton = target.closest("[data-viewer-modality]");
-    if (modalityButton) {
-      viewerState.modality = modalityButton.dataset.viewerModality || "CT";
+    const datasetButton = target.closest("[data-viewer-dataset]");
+    if (datasetButton) {
+      viewerState.dataset = datasetButton.dataset.viewerDataset || "chest-ct";
       viewerState.plane = "axial";
       viewerState.lobe = "none";
+      viewerState.index = {};
       renderViewer();
       return;
     }
