@@ -11,11 +11,6 @@ window.GLOSSARY = {
       "en": "Chest anatomy"
     },
     {
-      "id": "report",
-      "cn": "报告用语",
-      "en": "Report words"
-    },
-    {
       "id": "research",
       "cn": "影像技术",
       "en": "Imaging techniques"
@@ -218,110 +213,6 @@ window.GLOSSARY = {
       "en": "left atrium",
       "defCN": "心脏接收肺静脉的血的腔室。",
       "defEN": "The heart chamber that receives blood from the pulmonary veins."
-    },
-    {
-      "id": "findings",
-      "category": "report",
-      "cn": "所见",
-      "en": "findings",
-      "defCN": "报告里对影像的逐项描述。",
-      "defEN": "The item-by-item description of what is seen on imaging."
-    },
-    {
-      "id": "impression",
-      "category": "report",
-      "cn": "印象",
-      "en": "impression",
-      "defCN": "报告里的总结、判断和下一步建议。",
-      "defEN": "The report’s summary, assessment and recommendations."
-    },
-    {
-      "id": "comparison",
-      "category": "report",
-      "cn": "对比",
-      "en": "comparison",
-      "defCN": "与以前影像或检查的比较；不是造影剂。",
-      "defEN": "Comparison with prior imaging or studies; not contrast media."
-    },
-    {
-      "id": "critical-value",
-      "category": "report",
-      "cn": "危急值",
-      "en": "critical value",
-      "defCN": "需要按机构流程立即报告医生的检查结果。",
-      "defEN": "A result that must be reported promptly to the clinician under local policy."
-    },
-    {
-      "id": "nodule",
-      "category": "report",
-      "cn": "结节",
-      "en": "nodule",
-      "defCN": "肺内局灶的类圆形影，通常 ≤3 cm；不是癌症的同义词。",
-      "defEN": "A focal rounded lung opacity, usually ≤3 cm; not a synonym for cancer."
-    },
-    {
-      "id": "ground-glass",
-      "category": "report",
-      "cn": "磨玻璃影",
-      "en": "ground-glass opacity (GGO)",
-      "defCN": "雾状密度增高，血管和支气管的边缘仍可见。",
-      "defEN": "Hazy increased attenuation with vessels and bronchial margins still visible."
-    },
-    {
-      "id": "consolidation",
-      "category": "report",
-      "cn": "实变",
-      "en": "consolidation",
-      "defCN": "密度更高的区域，血管边缘被遮盖，常见于肺泡被液体、细胞或组织填充。",
-      "defEN": "Dense opacity that obscures vessels, often because alveoli are filled with fluid, cells or tissue."
-    },
-    {
-      "id": "atelectasis",
-      "category": "report",
-      "cn": "不张",
-      "en": "atelectasis",
-      "defCN": "肺组织塌陷、体积缩小。",
-      "defEN": "Collapse of lung tissue with volume loss."
-    },
-    {
-      "id": "pleural-effusion",
-      "category": "report",
-      "cn": "胸腔积液",
-      "en": "pleural effusion",
-      "defCN": "胸膜腔里积聚了液体。",
-      "defEN": "Fluid in the pleural space."
-    },
-    {
-      "id": "pneumothorax",
-      "category": "report",
-      "cn": "气胸",
-      "en": "pneumothorax",
-      "defCN": "胸膜腔里进入了气体。",
-      "defEN": "Air in the pleural space."
-    },
-    {
-      "id": "pulmonary-embolism",
-      "category": "report",
-      "cn": "肺栓塞",
-      "en": "pulmonary embolism (PE)",
-      "defCN": "血栓等堵塞肺动脉；CTPA 上可表现为充盈缺损。",
-      "defEN": "A clot or other material blocking a pulmonary artery; it can appear as a filling defect on CTPA."
-    },
-    {
-      "id": "copd",
-      "category": "report",
-      "cn": "慢阻肺",
-      "en": "COPD",
-      "defCN": "慢性阻塞性肺疾病。",
-      "defEN": "Chronic obstructive pulmonary disease."
-    },
-    {
-      "id": "ild",
-      "category": "report",
-      "cn": "间质性肺病",
-      "en": "ILD",
-      "defCN": "间质性肺疾病，肺间质纤维化或炎症等的一类疾病。",
-      "defEN": "Interstitial lung disease, a group of conditions affecting the lung interstitium."
     },
     {
       "id": "segmentation",
