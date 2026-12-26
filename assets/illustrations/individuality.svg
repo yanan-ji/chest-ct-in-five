@@ -1,0 +1,70 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-labelledby="title desc">
+  <title id="title">Anatomical individuality</title>
+  <desc id="desc">Two similar but not identical branching vessel trees, with symbols for genes, chance and environment below.</desc>
+  <defs>
+    <radialGradient id="ig" cx="50%" cy="45%" r="62%">
+      <stop offset="0" stop-color="#F2E9DA"/>
+      <stop offset="1" stop-color="#F2E9DA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ifill" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#E4EBDD"/>
+      <stop offset="1" stop-color="#D2DDD0"/>
+    </linearGradient>
+    <filter id="ish" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#3F3625" flood-opacity=".15"/>
+    </filter>
+  </defs>
+  <circle cx="320" cy="260" r="260" fill="url(#ig)"/>
+
+  <!-- panels -->
+  <g filter="url(#ish)">
+    <path d="M163 89 C118 73 65 98 50 147 C34 198 47 277 86 322 C111 349 146 332 158 299 C168 270 167 227 167 184 L167 110 Z"
+          fill="url(#ifill)" stroke="#9DB09D" stroke-width="2"/>
+    <path d="M477 89 C522 73 575 98 590 147 C606 198 593 277 554 322 C529 349 494 332 482 299 C472 270 473 227 473 184 L473 110 Z"
+          fill="url(#ifill)" stroke="#9DB09D" stroke-width="2"/>
+    <path d="M159 116 C114 102 77 125 65 160 C50 204 61 262 92 296 C110 315 136 305 146 279 C156 252 157 208 157 179 L157 132 Z"
+          fill="#CBDCCB" opacity=".75"/>
+    <path d="M481 116 C526 102 563 125 575 160 C590 204 579 262 548 296 C530 315 504 305 494 279 C484 252 483 208 483 179 L483 132 Z"
+          fill="#CBDCCB" opacity=".75"/>
+  </g>
+
+  <!-- tree A -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M113 286 C111 237 110 182 110 127 C110 102 98 88 80 78 M110 157 C95 137 81 132 62 132 M110 184 C127 170 142 166 157 168 M111 210 C96 205 81 207 67 214 M110 240 C124 232 138 228 154 226"
+          stroke="#2E7EA5" stroke-width="8"/>
+    <path d="M82 228 C84 256 84 280 92 304 M132 199 C137 227 138 251 132 278" stroke="#2E7EA5" stroke-width="4"/>
+  </g>
+  <!-- tree B: same idea, small differences -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M524 278 C524 230 522 174 522 124 C522 99 533 84 549 76 M523 149 C540 131 555 125 576 127 M523 179 C507 165 492 160 475 163 M523 205 C539 201 555 205 569 211 M524 234 C509 229 494 226 480 226"
+          stroke="#D2664B" stroke-width="8"/>
+    <path d="M553 224 C558 252 559 279 552 302 M504 193 C501 226 501 249 508 279" stroke="#D2664B" stroke-width="4"/>
+  </g>
+
+  <!-- center label -->
+  <g>
+    <rect x="257" y="126" width="126" height="47" rx="14" fill="#FFF9EE" stroke="#D6C6A8"/>
+    <text x="320" y="147" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="14" font-weight="650" fill="#3C5853">同一个方案</text>
+    <text x="320" y="164" text-anchor="middle" font-family="Georgia, serif" font-size="11" font-style="italic" fill="#8C846F">same program</text>
+  </g>
+  <text x="320" y="351" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="14" fill="#576F64">但细节各不相同 · different details</text>
+
+  <!-- causes -->
+  <g font-family="PingFang SC, sans-serif" font-size="12" fill="#455D56" text-anchor="middle">
+    <g>
+      <circle cx="143" cy="419" r="34" fill="#F8F0E1" stroke="#D2C0A3"/>
+      <path d="M129 405 C139 397 150 406 145 418 C140 431 128 431 123 421 C119 414 124 411 129 405 Z M118 429 C128 439 143 437 150 425 C157 413 158 407 153 398" fill="none" stroke="#51816B" stroke-width="2.5"/>
+      <text x="143" y="478" font-weight="650">基因 · genes</text>
+    </g>
+    <g>
+      <circle cx="320" cy="419" r="34" fill="#F8F0E1" stroke="#D2C0A3"/>
+      <circle cx="309" cy="410" r="3" fill="#B28A54"/><circle cx="332" cy="414" r="4" fill="#B28A54"/><circle cx="317" cy="432" r="2.5" fill="#B28A54"/><circle cx="338" cy="433" r="3" fill="#B28A54"/>
+      <text x="320" y="478" font-weight="650">随机性 · chance</text>
+    </g>
+    <g>
+      <circle cx="497" cy="419" r="34" fill="#F8F0E1" stroke="#D2C0A3"/>
+      <path d="M482 414 h28 M482 422 h28 M488 407 v30 M502 407 v30" stroke="#5A8290" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <text x="497" y="478" font-weight="650">环境 · environment</text>
+    </g>
+  </g>
+</svg>

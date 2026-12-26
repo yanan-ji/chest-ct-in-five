@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 480" role="img" aria-labelledby="title desc">
+  <title id="title">A pulmonary artery travelling with a bronchus</title>
+  <desc id="desc">A simplified branching airway in sand colour with a blue artery running closely alongside it.</desc>
+  <defs>
+    <radialGradient id="halo2" cx="48%" cy="50%" r="56%">
+      <stop offset="0" stop-color="#F1E8D8"/>
+      <stop offset="1" stop-color="#F1E8D8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="soft2" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.5" flood-color="#17333B" flood-opacity="0.15"/>
+    </filter>
+    <filter id="glow2" x="-30%" y="-30%" width="160%" height="160%">
+      <feGaussianBlur stdDeviation="12"/>
+    </filter>
+  </defs>
+  <circle cx="320" cy="245" r="258" fill="url(#halo2)"/>
+
+  <!-- a faint lung outline -->
+  <path d="M236 91 C182 73 107 110 83 182 C54 268 87 369 150 423 C189 456 229 423 244 382 C260 338 258 284 258 231 L258 137 C258 113 249 99 236 91 Z"
+        fill="#EFE5D4" opacity="0.52"/>
+  <path d="M404 91 C458 73 533 110 557 182 C586 268 553 369 490 423 C451 456 411 423 396 382 C380 338 382 284 382 231 L382 137 C382 113 391 99 404 91 Z"
+        fill="#EFE5D4" opacity="0.52"/>
+
+  <!-- bronchus: sand-coloured tube with pale cartilage-like bands -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M77 237 C170 237 260 244 327 243 S492 248 565 222"
+          stroke="#A98855" stroke-width="27"/>
+    <path d="M327 243 C354 196 393 157 445 131 C482 112 516 103 549 97"
+          stroke="#A98855" stroke-width="22"/>
+    <path d="M327 243 C356 288 397 323 453 343 C489 355 524 362 555 360"
+          stroke="#A98855" stroke-width="22"/>
+    <path d="M453 131 C470 108 489 89 514 73 M453 343 C479 356 500 380 516 407"
+          stroke="#A98855" stroke-width="13"/>
+
+    <path d="M77 237 C170 237 260 244 327 243 S492 248 565 222"
+          stroke="#F3E5C3" stroke-width="19"/>
+    <path d="M327 243 C354 196 393 157 445 131 C482 112 516 103 549 97"
+          stroke="#F3E5C3" stroke-width="15"/>
+    <path d="M327 243 C356 288 397 323 453 343 C489 355 524 362 555 360"
+          stroke="#F3E5C3" stroke-width="15"/>
+    <path d="M453 131 C470 108 489 89 514 73 M453 343 C479 356 500 380 516 407"
+          stroke="#F3E5C3" stroke-width="8"/>
+  </g>
+
+  <!-- cartilage-like bands -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
+    <path d="M77 237 C170 237 260 244 327 243 S492 248 565 222"
+          stroke="#B89B66" stroke-width="19" stroke-dasharray="1.5 18"/>
+    <path d="M327 243 C354 196 393 157 445 131 C482 112 516 103 549 97"
+          stroke="#B89B66" stroke-width="15" stroke-dasharray="1.5 18"/>
+    <path d="M327 243 C356 288 397 323 453 343 C489 355 524 362 555 360"
+          stroke="#B89B66" stroke-width="15" stroke-dasharray="1.5 18"/>
+  </g>
+
+  <!-- the companion pulmonary artery -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round" filter="url(#soft2)">
+    <path d="M73 291 C167 291 260 296 327 296 S490 300 560 275"
+          stroke="#2B739C" stroke-width="18"/>
+    <path d="M327 296 C354 249 393 210 445 184 C483 165 517 157 549 151"
+          stroke="#2B739C" stroke-width="14"/>
+    <path d="M327 296 C356 341 397 376 453 396 C489 408 525 414 555 409"
+          stroke="#2B739C" stroke-width="14"/>
+    <path d="M450 184 C470 161 490 146 514 135 M453 396 C477 409 499 428 514 448"
+          stroke="#2B739C" stroke-width="9"/>
+
+    <path d="M73 291 C167 291 260 296 327 296 S490 300 560 275"
+          stroke="#66A6C7" stroke-width="8"/>
+    <path d="M327 296 C354 249 393 210 445 184 C483 165 517 157 549 151"
+          stroke="#66A6C7" stroke-width="6"/>
+    <path d="M327 296 C356 341 397 376 453 396 C489 408 525 414 555 409"
+          stroke="#66A6C7" stroke-width="6"/>
+    <path d="M450 184 C470 161 490 146 514 135 M453 396 C477 409 499 428 514 448"
+          stroke="#66A6C7" stroke-width="4"/>
+  </g>
+
+  <!-- paired markers: no reliance on colour alone -->
+  <g>
+    <circle cx="330" cy="243" r="31" fill="none" stroke="#9A7B49" stroke-width="2" stroke-dasharray="4 7" opacity="0.9"/>
+    <circle cx="334" cy="297" r="27" fill="none" stroke="#2B739C" stroke-width="2" stroke-dasharray="4 7" opacity="0.9"/>
+  </g>
+</svg>

@@ -1,0 +1,1231 @@
+(() => {
+  "use strict";
+
+  const course = window.COURSE;
+  const glossary = window.GLOSSARY;
+  const ctViewer = window.CT_VIEWER;
+  const ctAnnotations = window.CT_ANNOTATIONS || {};
+  if (!course || !glossary || !ctViewer) return;
+
+  const app = document.getElementById("app");
+  const soundToggle = document.getElementById("soundToggle");
+  const soundLabel = soundToggle.querySelector(".sound-label");
+  const todayBadge = document.getElementById("todayBadge");
+  const footerCount = document.getElementById("footerCount");
+  const resetBtn = document.getElementById("resetBtn");
+  const liveAnnouncer = document.getElementById("liveAnnouncer");
+
+  const STORAGE_KEY = "chest-ct-five-v2";
+  const LEGACY_KEY = "chest-ct-five-sample-v1";
+
+  const orderedLessons = [];
+  const lessonInfo = {};
+  const moduleById = {};
+  for (const module of course.modules) {
+    moduleById[module.id] = module;
+    for (const id of module.lessons) {
+      const lesson = course.lessons[id];
+      if (!lesson) continue;
+      const info = {
+        id,
+        lesson,
+        module,
+        number: orderedLessons.length + 1
+      };
+      orderedLessons.push(info);
+      lessonInfo[id] = info;
+    }
+  }
+
+  const glossaryById = {};
+  const glossaryCategory = {};
+  for (const category of glossary.categories) glossaryCategory[category.id] = category;
+  for (const term of glossary.terms) glossaryById[term.id] = term;
+
+  let state = {
+    version: 2,
+    completed: {},
+    passed: {},
+    lastLesson: null,
+    lastStep: 0,
+    checkins: [],
+    soundOn: true
+  };
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (saved && typeof saved === "object") {
+      state = {
+        ...state,
+        ...saved,
+        completed: saved.completed && typeof saved.completed === "object" ? saved.completed : {},
+        passed: saved.passed && typeof saved.passed === "object" ? saved.passed : {},
+        checkins: Array.isArray(saved.checkins) ? [...new Set(saved.checkins)] : [],
+        soundOn: saved.soundOn !== false
+      };
+    } else {
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || "null");
+      if (legacy && Array.isArray(legacy.checkins)) {
+        state.checkins = [...new Set(legacy.checkins)];
+      }
+      if (legacy && legacy.soundOn === false) state.soundOn = false;
+    }
+  } catch (err) {
+    // localStorage can be unavailable on some private or locked-down file URLs.
+  }
+
+  let seqToken = 0;
+  let currentAudio = null;
+  let currentAudioBase = null;
+  let currentRoute = { view: "home" };
+  let glossaryUI = { query: "", category: "all" };
+  let viewerState = { plane: "axial", lobe: "none", index: {} };
+  const viewerPreloaded = new Set();
+  const viewerLessonIds = new Set([
+    "orientation", "density", "volume", "chest-overview",
+    "paired-bronchus", "lobes-pleura", "mediastinum"
+  ]);
+  for (const [id, plane] of Object.entries(ctViewer.planes)) {
+    viewerState.index[id] = plane.defaultIndex;
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (err) {
+      // The lesson still works without persistence.
+    }
+  }
+
+  function esc(value) {
+    return String(value ?? "").replace(/[&<>"']/g, (char) => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[char]);
+  }
+
+  function pad(number) {
+    return String(number).padStart(2, "0");
+  }
+
+  function dateKey(date = new Date()) {
+    const y = date.getFullYear();
+    const m = String(date.getMonth() + 1).padStart(2, "0");
+    const d = String(date.getDate()).padStart(2, "0");
+    return `${y}-${m}-${d}`;
+  }
+
+  function readableDate(dateString) {
+    const [y, m, d] = String(dateString).split("-").map(Number);
+    if (!y || !m || !d) return dateString;
+    return new Intl.DateTimeFormat("zh-CN", { month: "long", day: "numeric" }).format(new Date(y, m - 1, d));
+  }
+
+  function hasCheckedToday() {
+    return state.checkins.includes(dateKey());
+  }
+
+  function streakCount() {
+    const days = new Set(state.checkins);
+    const day = new Date();
+    if (!days.has(dateKey(day))) day.setDate(day.getDate() - 1);
+    let count = 0;
+    while (days.has(dateKey(day))) {
+      count += 1;
+      day.setDate(day.getDate() - 1);
+    }
+    return count;
+  }
+
+  function completedCount() {
+    return orderedLessons.filter((info) => Boolean(state.completed[info.id])).length;
+  }
+
+  function allComplete() {
+    return completedCount() === orderedLessons.length;
+  }
+
+  function getNextIncomplete() {
+    return orderedLessons.find((info) => !state.completed[info.id]) || null;
+  }
+
+  function getTodayTarget() {
+    if (state.lastLesson && lessonInfo[state.lastLesson] && !state.completed[state.lastLesson]) {
+      const info = lessonInfo[state.lastLesson];
+      const totalSteps = info.lesson.steps.length + 2;
+      const step = Math.max(0, Math.min(Number(state.lastStep) || 0, totalSteps - 1));
+      return { info, step, resume: step > 0, review: false };
+    }
+    const next = getNextIncomplete();
+    if (next) return { info: next, step: 0, resume: false, review: false };
+    return { info: orderedLessons[0], step: 0, resume: false, review: true };
+  }
+
+  function getNextLesson(id) {
+    const index = orderedLessons.findIndex((info) => info.id === id);
+    return index >= 0 ? orderedLessons[index + 1] || null : null;
+  }
+
+  function assetUrl(path) {
+    const map = window.__ASSET_MAP;
+    return map && map[path] ? map[path] : path;
+  }
+
+  const ART_OVERRIDES = {
+    "bone-window-compare": "assets/bone/bone-window-compare.webp",
+    "bone-window-detail": "assets/bone/bone-window-detail.webp",
+    "pelvis-bones-labelmap": "assets/bone/pelvis-bones-labelmap.webp",
+    "pelvis-acetabulum": "assets/bone/pelvis-acetabulum.webp",
+    "landmark-overview": "assets/bone/landmark-overview.webp"
+  };
+
+  function artSrc(art) {
+    if (art === "ct-pair") return assetUrl("assets/ct-axial.jpg");
+    if (ART_OVERRIDES[art]) return assetUrl(ART_OVERRIDES[art]);
+    return assetUrl(`assets/illustrations/${art}.svg`);
+  }
+
+  function speakerIcon() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16 8.5c1.5 1.9 1.5 5.1 0 7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>';
+  }
+
+  function arrowIcon() {
+    return '<svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  function stopAudio() {
+    seqToken += 1;
+    if (currentAudio) {
+      currentAudio.pause();
+      currentAudio.currentTime = 0;
+      currentAudio = null;
+    }
+  }
+
+  function playUrls(urls) {
+    stopAudio();
+    const token = seqToken;
+    let index = 0;
+
+    function next() {
+      if (token !== seqToken || index >= urls.length) return;
+      const audio = new Audio(assetUrl(urls[index]));
+      currentAudio = audio;
+      index += 1;
+      const advance = () => {
+        if (token === seqToken) next();
+      };
+      audio.addEventListener("ended", advance, { once: true });
+      audio.addEventListener("error", advance, { once: true });
+      audio.play().catch(() => {
+        // The visible Chinese / English buttons always remain available.
+      });
+    }
+
+    next();
+  }
+
+  function playAudioBase(base, mode = "both") {
+    if (!base) return;
+    currentAudioBase = base;
+    playUrls([`${base}-${mode}.m4a`]);
+  }
+
+  function updateSoundUI() {
+    soundToggle.setAttribute("aria-pressed", String(state.soundOn));
+    soundLabel.innerHTML = `自动朗读 <b>${state.soundOn ? "开" : "关"}</b>`;
+    soundToggle.setAttribute("aria-label", state.soundOn ? "关闭自动朗读" : "开启自动朗读");
+  }
+
+  function updateTodayUI() {
+    const done = hasCheckedToday();
+    todayBadge.textContent = done ? "今日已打卡" : "今日未打卡";
+    todayBadge.classList.toggle("is-done", done);
+  }
+
+  function setActiveNav(view) {
+    document.querySelectorAll("[data-nav]").forEach((link) => {
+      const active =
+        (view === "glossary" && link.dataset.nav === "glossary") ||
+        (view === "viewer" && link.dataset.nav === "viewer") ||
+        (view !== "glossary" && view !== "viewer" && link.dataset.nav === "home");
+      link.classList.toggle("is-active", active);
+      if (active) link.setAttribute("aria-current", "page");
+      else link.removeAttribute("aria-current");
+    });
+  }
+
+  function termRow(termIds) {
+    if (!termIds || !termIds.length) return "";
+    const items = termIds.map((id) => {
+      const term = glossaryById[id];
+      if (!term) return "";
+      return `
+        <span class="term" title="${esc(term.defCN)}">
+          <span class="term-dot term-dot--${esc(term.category)}" aria-hidden="true"></span>
+          <span class="term-cn">${esc(term.cn)}</span>
+          <span class="term-en">${esc(term.en)}</span>
+          <span class="term-audio-group">
+            <button class="term-audio-btn" type="button" data-term-id="${esc(id)}" data-term-lang="zh" aria-label="朗读 ${esc(term.cn)} 的中文发音">中</button>
+            <button class="term-audio-btn term-audio-btn--en" type="button" data-term-id="${esc(id)}" data-term-lang="en" aria-label="Read ${esc(term.en)} in English">EN</button>
+          </span>
+        </span>`;
+    }).join("");
+    return `<div class="term-row" aria-label="本页术语">${items}</div>`;
+  }
+
+  function listenRow(base) {
+    return `
+      <div class="listen-row" aria-label="朗读本页">
+        <button class="listen-btn" type="button" data-audio-base="${esc(base)}" data-lang="zh">${speakerIcon()}听中文</button>
+        <button class="listen-btn listen-btn--en" type="button" data-audio-base="${esc(base)}" data-lang="en">${speakerIcon()}English</button>
+      </div>`;
+  }
+
+  function annotationPane(step) {
+    const annotationSet = step.annotations ? ctAnnotations[step.annotations] : null;
+    if (!annotationSet) return "";
+    const rings = annotationSet.items.map((item) => `
+      <g class="annotation-ring-group" data-annotation-ring="${esc(item.id)}">
+        <circle class="ct-ring ct-ring--${esc(item.kind)}" cx="${item.cx}" cy="${item.cy}" r="${item.r}"></circle>
+      </g>`).join("");
+    const items = annotationSet.items.map((item) => {
+      const term = glossaryById[item.termId];
+      if (!term) return "";
+      return `
+        <div class="annotation-item" data-annotation-item="${esc(item.id)}">
+          <span class="annotation-swatch annotation-swatch--${esc(item.kind)}" aria-hidden="true"></span>
+          <button class="annotation-name" type="button" data-annotation-focus="${esc(item.id)}" aria-pressed="false">${esc(term.cn)} <span>${esc(term.en)}</span></button>
+          <span class="annotation-audio-group">
+            <button class="annotation-audio-btn" type="button" data-term-id="${esc(item.termId)}" data-term-lang="zh" aria-label="朗读 ${esc(term.cn)} 的中文发音">听中文</button>
+            <button class="annotation-audio-btn annotation-audio-btn--en" type="button" data-term-id="${esc(item.termId)}" data-term-lang="en" aria-label="Read ${esc(term.en)} in English">English</button>
+          </span>
+        </div>`;
+    }).join("");
+
+    return `
+      <div class="art-pane art-pane--dark annotation-art" data-annotation-root data-revealed="false">
+        <div class="art-tag art-tag--dark">真实胸部 CT · 轴位 <span>real CT · axial</span></div>
+        <figure class="ct-figure">
+          <img src="${artSrc(step.art)}" alt="${esc(step.alt)}">
+          <svg class="ct-overlay" viewBox="0 0 ${annotationSet.imageWidth} ${annotationSet.imageHeight}" aria-hidden="true">
+            ${rings}
+          </svg>
+        </figure>
+        <div class="annotation-prompt">
+          <p><strong>先自己找：</strong>哪个是支气管？哪个是肺动脉？</p>
+          <button class="annotation-show-btn" type="button" data-annotation-show>显示标注 <span>Show labels</span></button>
+        </div>
+        <div class="annotation-revealed">
+          <div class="annotation-list" aria-label="本图结构标注">${items}</div>
+          <p class="annotation-source-note">教学圈注，不是像素级分割，也不用于诊断。</p>
+          <button class="annotation-hide-btn" type="button" data-annotation-hide>隐藏标注 <span>Hide labels</span></button>
+        </div>
+      </div>`;
+  }
+
+  function artPane(step) {
+    if (step.art === "ct-pair" && step.annotations && ctAnnotations[step.annotations]) {
+      return annotationPane(step);
+    }
+    if (step.art === "ct-pair") {
+      return `
+        <div class="art-pane art-pane--dark">
+          <div class="art-tag art-tag--dark">真实胸部 CT · 轴位 <span>real CT · axial</span></div>
+          <figure class="ct-figure">
+            <img src="${artSrc(step.art)}" alt="${esc(step.alt)}">
+            <svg class="ct-overlay" viewBox="0 0 1200 900" aria-hidden="true">
+              <circle class="ct-ring ct-ring--bronchus" cx="610" cy="493" r="45"></circle>
+              <circle class="ct-ring ct-ring--artery" cx="704" cy="479" r="55"></circle>
+            </svg>
+          </figure>
+          ${termRow(step.terms)}
+        </div>`;
+    }
+    const dark = step.artTone === "dark";
+    const tagCN = step.artLabelCN || "示意图";
+    const tagEN = step.artLabelEN || "schematic";
+    return `
+      <div class="art-pane ${dark ? "art-pane--dark" : "art-pane--soft"}">
+        <div class="art-tag ${dark ? "art-tag--dark" : ""}">${esc(tagCN)} <span>${esc(tagEN)}</span></div>
+        <img class="art-img art-img--large" src="${artSrc(step.art)}" alt="${esc(step.alt)}">
+        ${termRow(step.terms)}
+      </div>`;
+  }
+
+  function primaryLink(href, cn, en) {
+    return `<a class="primary-btn primary-btn--small" href="${href}"><span class="btn-cn">${esc(cn)}</span><span class="btn-en">${esc(en)}</span>${arrowIcon()}</a>`;
+  }
+
+  function renderLesson(id, stepIndex) {
+    const info = lessonInfo[id];
+    const lesson = info.lesson;
+    const steps = lesson.steps;
+    const quizIndex = steps.length;
+    const doneIndex = quizIndex + 1;
+    const totalSteps = doneIndex + 1;
+    let index = Math.max(0, Math.min(Number(stepIndex) || 0, totalSteps - 1));
+
+    if (index === doneIndex && !state.passed[id] && !state.completed[id]) {
+      index = quizIndex;
+      history.replaceState(null, "", `#/lesson/${id}/${index}`);
+    }
+
+    state.lastLesson = id;
+    state.lastStep = index;
+    saveState();
+
+    const nav = `
+      <div class="lesson-toolbar">
+        <a class="back-link" href="#/home">← <span>课程地图</span></a>
+        <div class="lesson-context">第 ${info.number} 课 / ${orderedLessons.length} · ${esc(info.module.titleCN)}</div>
+        <div class="step-count">${pad(index + 1)} <span>/ ${pad(totalSteps)}</span></div>
+      </div>
+      <div class="lesson-progress-track" aria-hidden="true"><span style="width:${Math.round(((index + 1) / totalSteps) * 100)}%"></span></div>`;
+
+    let body = "";
+    let audioBase = "";
+
+    if (index < quizIndex) {
+      const step = steps[index];
+      audioBase = `assets/audio/lessons/${id}-s${index + 1}`;
+      const nextHref = `#/lesson/${id}/${index + 1}`;
+      const nextCN = index === quizIndex - 1 ? "去答题" : "下一步";
+      const nextEN = index === quizIndex - 1 ? "Quiz" : "Next";
+      const previous = index > 0
+        ? `<a class="ghost-btn" href="#/lesson/${id}/${index - 1}">上一步 <span>Back</span></a>`
+        : `<a class="ghost-btn" href="#/home">课程地图 <span>Map</span></a>`;
+
+      body = `
+        <section class="screen lesson-screen" aria-labelledby="lesson-step-title">
+          <div class="lesson-layout">
+            <div class="lesson-card">
+              ${artPane(step)}
+              <div class="copy-pane">
+                <div class="eyebrow"><span>${pad(info.number)}</span><span>${esc(step.kicker)}</span></div>
+                <h2 id="lesson-step-title" tabindex="-1">${esc(step.titleCN)}</h2>
+                <p class="translation">${esc(step.titleEN)}</p>
+                ${listenRow(audioBase)}
+                <p class="detail">${esc(step.detailCN)}<br><span class="en-detail">${esc(step.detailEN)}</span></p>
+                ${step.noteCN ? `<p class="micro-note">${esc(step.noteCN)}<br><span class="en-detail">${esc(step.noteEN)}</span></p>` : ""}
+                ${viewerLessonIds.has(id) ? `<a class="explore-link" href="#/viewer"><span>动态读片器</span> 把真实 CT 滑一滑 <span class="explore-link-en">CT viewer</span> →</a>` : ""}
+                <div class="nav-row">
+                  ${previous}
+                  ${primaryLink(nextHref, nextCN, nextEN)}
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    } else if (index === quizIndex) {
+      const quiz = lesson.quiz;
+      audioBase = `assets/audio/lessons/${id}-quiz`;
+      const passed = Boolean(state.passed[id] || state.completed[id]);
+      const options = quiz.options.map((option, optionIndex) => `
+        <button class="option" type="button" data-option-index="${optionIndex}">
+          <span class="option-index" aria-hidden="true">${String.fromCharCode(65 + optionIndex)}</span>
+          <span class="option-text"><b>${esc(option.cn)}</b><small>${esc(option.en)}</small></span>
+          <span class="option-check" aria-hidden="true">✓</span>
+        </button>`).join("");
+      const feedbackText = passed
+        ? "这题已经答对过，可以直接下一步；也可以再练一次。<br><span class=\"en-detail\">You have answered correctly before. You can continue or try again.</span>"
+        : "";
+
+      body = `
+        <section class="screen lesson-screen quiz-screen" aria-labelledby="lesson-quiz-title">
+          <div class="lesson-layout">
+            <div class="lesson-card lesson-card--quiz">
+              <div class="art-pane art-pane--quiz">
+                <img class="quiz-bg" src="${artSrc(steps[quizIndex - 1].art)}" alt="" aria-hidden="true">
+                <div class="quiz-art">
+                  <div class="quiz-orbit quiz-orbit--one"></div>
+                  <div class="quiz-orbit quiz-orbit--two"></div>
+                  <div class="quiz-question">?</div>
+                  <div class="quiz-caption">${pad(info.number)} · 回忆 <span>recall</span></div>
+                </div>
+              </div>
+              <div class="copy-pane">
+                <div class="eyebrow"><span>${pad(info.number)}</span><span>一分钟回忆 · RECALL</span></div>
+                <h2 id="lesson-quiz-title" tabindex="-1">${esc(quiz.questionCN)}</h2>
+                <p class="translation">${esc(quiz.questionEN)}</p>
+                ${listenRow(audioBase)}
+                <div class="options" role="group" aria-labelledby="lesson-quiz-title">${options}</div>
+                <p class="feedback${passed ? " is-visible" : ""}" id="quizFeedback" role="status" aria-live="polite">${feedbackText}</p>
+                <div class="nav-row">
+                  <a class="ghost-btn" href="#/lesson/${id}/${index - 1}">上一步 <span>Back</span></a>
+                  <button class="primary-btn primary-btn--small" id="quizNext" type="button" data-go="#/lesson/${id}/${index + 1}" ${passed ? "" : "disabled"}>
+                    <span class="btn-cn">下一步</span><span class="btn-en">Next</span>${arrowIcon()}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    } else {
+      audioBase = `assets/audio/lessons/${id}-done`;
+      const done = Boolean(state.completed[id]);
+      const passed = Boolean(state.passed[id]);
+      const nextInfo = getNextLesson(id);
+      const takeaways = lesson.takeaways.map((item) => `
+        <p><span class="takeaway-dot" aria-hidden="true"></span><b>${esc(item.cn)}</b><small>${esc(item.en)}</small></p>`).join("");
+      const stamp = done
+        ? `<div class="checkin-stamp">
+             <div class="stamp-ring" aria-hidden="true">✓</div>
+             <div><b>本课已完成</b><span>${esc(readableDate(state.completed[id]))} · 已打卡</span></div>
+           </div>`
+        : `<button class="primary-btn checkin-btn" type="button" data-complete-lesson="${esc(id)}">
+             <span class="btn-cn">${hasCheckedToday() ? "完成本课" : "完成并打卡"}</span>
+             <span class="btn-en">${hasCheckedToday() ? "Finish" : "Finish & check in"}</span>
+             <svg class="btn-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 13l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+           </button>`;
+      const doneNext = done
+        ? (nextInfo
+          ? `<a class="primary-btn primary-btn--small" href="#/lesson/${nextInfo.id}/0"><span class="btn-cn">下一课</span><span class="btn-en">Next lesson</span>${arrowIcon()}</a>`
+          : `<a class="primary-btn primary-btn--small" href="#/home"><span class="btn-cn">回课程地图</span><span class="btn-en">Course map</span>${arrowIcon()}</a>`)
+        : "";
+
+      body = `
+        <section class="screen lesson-screen done-screen ${done ? "is-checked" : ""}" aria-labelledby="lesson-done-title">
+          <div class="lesson-layout">
+            <div class="lesson-card lesson-card--done">
+              <div class="art-pane art-pane--done">
+                <div class="done-art">
+                  <svg viewBox="0 0 32 32" aria-hidden="true">
+                    <path d="M16 4v10M16 14c-1.6 1.5-3 2-5.7 2M16 14c1.6 1.5 3 2 5.7 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M10.3 16c-4.5 2.4-6.3 7.6-3.3 11 1.7 2 4.2 2.6 6.4 1.3 2.4-1.4 3.2-4.6 2.6-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                    <path d="M21.7 16c4.5 2.4 6.3 7.6 3.3 11-1.7 2-4.2 2.6-6.4 1.3-2.4-1.4-3.2-4.6-2.6-8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+                  </svg>
+                  <p>${done ? "LESSON<br>COMPLETE" : "ONE THING<br>FOR TODAY"}</p>
+                </div>
+              </div>
+              <div class="copy-pane">
+                <div class="eyebrow"><span>${pad(info.number)}</span><span>完成 · ONE THING</span></div>
+                <h2 id="lesson-done-title" tabindex="-1">${done ? "这一课，完成了" : "今天，记住这一件事"}</h2>
+                <p class="translation">${done ? "Lesson complete. One thing to keep." : "One thing to keep from this lesson."}</p>
+                ${listenRow(audioBase)}
+                <div class="takeaway">${takeaways}</div>
+                <div class="checkin-area">${stamp}</div>
+                <p class="small-note">记录只保存在这台设备的浏览器里。<br><span class="en-detail">Saved only in this browser.</span></p>
+                <div class="nav-row nav-row--done">
+                  <a class="ghost-btn" href="#/lesson/${id}/${index - 1}">上一步 <span>Back</span></a>
+                  <div class="done-actions">
+                    ${done ? `<a class="text-btn" href="#/lesson/${id}/0">再学一遍 <span>Again</span></a>` : ""}
+                    ${doneNext}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>`;
+    }
+
+    app.innerHTML = `<div class="lesson-view">${nav}${body}</div>`;
+    document.title = `${lesson.titleCN} · 胸 CT 五分钟`;
+    currentAudioBase = audioBase;
+
+    if (state.soundOn) playAudioBase(audioBase, "both");
+  }
+
+  function lessonStatus(info, todayTarget) {
+    const done = Boolean(state.completed[info.id]);
+    if (done) return { cls: "is-complete", label: "已完成" };
+    if (state.lastLesson === info.id && Number(state.lastStep) > 0) {
+      return { cls: "is-in-progress", label: "进行中" };
+    }
+    if (!todayTarget.review && todayTarget.info.id === info.id) {
+      return { cls: "is-next", label: "下一课" };
+    }
+    return { cls: "is-todo", label: "未学" };
+  }
+
+  function renderHome() {
+    currentAudioBase = null;
+    const done = completedCount();
+    const streak = streakCount();
+    const checked = hasCheckedToday();
+    const allDone = allComplete();
+    const todayTarget = getTodayTarget();
+    const lesson = todayTarget.info.lesson;
+    const targetStep = todayTarget.step;
+    const currentCoverArt = lesson.steps[0].art;
+
+    let kicker = "今日 5 分钟 · TODAY";
+    let titleCN = lesson.titleCN;
+    let titleEN = lesson.titleEN;
+    let ctaCN = checked ? "再学一课" : "开始今天 5 分钟";
+    let ctaEN = checked ? "One more" : "Start";
+    if (allDone) {
+      kicker = "全部完成 · COURSE COMPLETE";
+      titleCN = `全部 ${orderedLessons.length} 课完成`;
+      titleEN = "You have completed the course.";
+      ctaCN = "复习第 1 课";
+      ctaEN = "Review";
+    } else if (todayTarget.resume) {
+      kicker = "继续学习 · KEEP GOING";
+      ctaCN = "继续这一课";
+      ctaEN = "Continue";
+    }
+
+    const moduleCards = course.modules.map((module) => {
+      const lessons = module.lessons.map((id) => lessonInfo[id]).filter(Boolean);
+      const doneCount = lessons.filter((info) => state.completed[info.id]).length;
+      const tiles = lessons.map((info) => {
+        const status = lessonStatus(info, { info: todayTarget.info, review: allDone });
+        let stepForHref = 0;
+        if (!state.completed[info.id] && state.lastLesson === info.id) {
+          stepForHref = Math.min(Number(state.lastStep) || 0, info.lesson.steps.length + 1);
+        }
+        return `
+          <a class="lesson-tile ${status.cls}" href="#/lesson/${info.id}/${stepForHref}" data-lesson-tile="${info.id}">
+            <span class="lesson-tile-top"><span class="lesson-no">${pad(info.number)}</span><span class="lesson-status">${status.label}</span></span>
+            <strong class="lesson-title">${esc(info.lesson.titleCN)}</strong>
+            <span class="lesson-title-en">${esc(info.lesson.titleEN)}</span>
+            <span class="lesson-tile-foot"><span>${course.meta.lessonMinutes} 分钟</span><span class="lesson-arrow">→</span></span>
+          </a>`;
+      }).join("");
+
+      return `
+        <section class="module-card" data-accent="${esc(module.accent)}" aria-labelledby="module-${esc(module.id)}-title">
+          <div class="module-head">
+            <div class="module-number">${esc(module.no)}</div>
+            <div class="module-head-copy">
+              <div class="module-en">${esc(module.titleEN)}</div>
+              <h3 id="module-${esc(module.id)}-title">${esc(module.titleCN)}</h3>
+              <p>${esc(module.blurbCN)} <span class="en-detail">${esc(module.blurbEN)}</span></p>
+            </div>
+            <div class="module-progress"><strong>${doneCount} / ${lessons.length}</strong><span>已完成</span></div>
+          </div>
+          <div class="module-meter" aria-hidden="true"><span style="width:${lessons.length ? (doneCount / lessons.length) * 100 : 0}%"></span></div>
+          <div class="lesson-grid">${tiles}</div>
+        </section>`;
+    }).join("");
+
+    app.innerHTML = `
+      <div class="home-view">
+        <section class="home-hero" aria-labelledby="home-title">
+          <div class="hero-copy">
+            <div class="eyebrow"><span class="eyebrow-pill">${orderedLessons.length} 节短课</span><span>胸部 CT · 入门小课</span></div>
+            <h1 id="home-title" tabindex="-1">每天 5 分钟，<br><span class="soft-ink">看懂胸部 CT</span></h1>
+            <p class="cover-en">Five minutes a day. Read the chest CT.</p>
+            <p class="home-lede">把胸部 CT、报告里的术语、课题背后的医学概念，拆成 ${orderedLessons.length} 个 5 分钟小课。<br><span class="en-detail">Small lessons on chest CT, report language and the science behind the project.</span></p>
+            <div class="hero-meta"><span>听</span><span>·</span><span>看</span><span>·</span><span>点一下</span><span class="hero-meta-en">Listen · Look · Tap</span></div>
+          </div>
+          <aside class="today-card" aria-labelledby="today-title">
+            <img class="today-art" src="${artSrc(currentCoverArt)}" alt="" aria-hidden="true">
+            <div class="today-card-inner">
+              <div class="today-kicker">${esc(kicker)}</div>
+              <span class="today-number">${pad(todayTarget.info.number)}</span>
+              <div class="today-label">${allDone ? `${orderedLessons.length} / ${orderedLessons.length} 已完成` : `第 ${todayTarget.info.number} 课 / ${orderedLessons.length}`}</div>
+              <h2 id="today-title">${esc(titleCN)}</h2>
+              <p class="today-en">${esc(titleEN)}</p>
+              <a class="primary-btn today-cta" href="#/lesson/${todayTarget.info.id}/${targetStep}">
+                <span class="btn-cn">${ctaCN}</span><span class="btn-en">${ctaEN}</span>${arrowIcon()}
+              </a>
+              <p class="today-time">约 ${course.meta.lessonMinutes} 分钟 · 自动朗读</p>
+            </div>
+          </aside>
+        </section>
+
+        <section class="stats-strip" aria-label="学习统计">
+          <div class="stat"><strong>${done}<small> / ${orderedLessons.length}</small></strong><span>已完成</span><em>lessons</em></div>
+          <div class="stat"><strong>${streak}</strong><span>连续学习</span><em>day streak</em></div>
+          <div class="stat"><strong>${glossary.terms.length}</strong><span>术语卡</span><em>terms</em></div>
+        </section>
+
+        <a class="viewer-banner" href="#/viewer" aria-label="打开动态读片：滑动查看真实 CT、切换三个切面、高亮肺叶">
+          <span class="viewer-banner-icon" aria-hidden="true">
+            <svg viewBox="0 0 76 64">
+              <rect x="7" y="9" width="52" height="42" rx="8" fill="#dcebf2" stroke="#6ca2bd" stroke-width="1.5" transform="rotate(-7 33 30)"/>
+              <rect x="14" y="11" width="52" height="42" rx="8" fill="#ecf3e8" stroke="#8db79f" stroke-width="1.5" transform="rotate(2 40 32)"/>
+              <rect x="18" y="17" width="44" height="34" rx="7" fill="#17343a"/>
+              <path d="M33 23 C25 21 20 27 20 34 C20 41 25 45 31 43 C35 41 35 37 35 32 Z" fill="#c4d9cc"/>
+              <path d="M37 23 C45 21 50 27 50 34 C50 41 45 45 39 43 C35 41 35 37 35 32 Z" fill="#c4d9cc"/>
+              <path d="M35 28 v8 M35 31 l-4 2 M35 33 l4 2" fill="none" stroke="#6c9ca4" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </span>
+          <span class="viewer-banner-copy">
+            <span class="viewer-banner-kicker">NEW · DYNAMIC READING</span>
+            <strong>动态读片：把 CT 一页一页滑过去</strong>
+            <span>3 个切面 · ${Object.values(ctViewer.planes).reduce((sum, p) => sum + p.count, 0)} 张切片 · 可高亮右肺、左肺和五个肺叶</span>
+          </span>
+          <span class="viewer-banner-arrow" aria-hidden="true">→</span>
+        </a>
+
+        <section class="course-map" id="course-map" aria-labelledby="course-map-title">
+          <div class="section-heading">
+            <div>
+              <div class="eyebrow">COURSE MAP</div>
+              <h2 id="course-map-title">课程地图</h2>
+            </div>
+            <p>按顺序走最顺；也可以点任意一课。<br><span class="en-detail">Follow in order, or jump to any lesson.</span></p>
+          </div>
+          ${moduleCards}
+          ${allDone ? `<div class="all-done-banner"><span class="all-done-mark">✓</span><div><strong>${orderedLessons.length} / ${orderedLessons.length} 全部完成</strong><span>你可以重听任意一课，或去术语表复习。</span></div><a class="text-btn" href="#/glossary">去术语表 <span>Glossary</span></a></div>` : ""}
+        </section>
+
+        <p class="home-footnote">这是课题入门线，不是执业医护课程。示意图只帮助记概念；真实影像才是学习对象。</p>
+      </div>`;
+
+    document.title = "胸 CT 五分钟 · Chest CT in Five";
+  }
+
+  function glossaryCard(term) {
+    const category = glossaryCategory[term.category] || { cn: term.category, en: "" };
+    return `
+      <article class="glossary-card" data-glossary-card data-category="${esc(term.category)}" data-search="${esc([term.cn, term.en, term.defCN, term.defEN, category.cn, category.en].join(" ").toLowerCase())}">
+        <div class="glossary-card-top">
+          <span class="glossary-cat">${esc(category.cn)}</span>
+          <span class="term-audio-group">
+            <button class="term-audio" type="button" data-term-id="${esc(term.id)}" data-term-lang="zh" aria-label="朗读 ${esc(term.cn)} 的中文发音" title="中文发音">中</button>
+            <button class="term-audio term-audio--en" type="button" data-term-id="${esc(term.id)}" data-term-lang="en" aria-label="Read ${esc(term.en)} in English" title="English pronunciation">EN</button>
+          </span>
+        </div>
+        <h3>${esc(term.cn)}</h3>
+        <p class="glossary-en">${esc(term.en)}</p>
+        <p class="glossary-def">${esc(term.defCN)}</p>
+        <p class="glossary-def-en">${esc(term.defEN)}</p>
+      </article>`;
+  }
+
+  function renderGlossary() {
+    currentAudioBase = null;
+    const filters = [`<button class="filter-chip ${glossaryUI.category === "all" ? "is-active" : ""}" type="button" data-glossary-cat="all" aria-pressed="${glossaryUI.category === "all"}">全部 <span>All</span></button>`]
+      .concat(glossary.categories.map((category) => `<button class="filter-chip ${glossaryUI.category === category.id ? "is-active" : ""}" type="button" data-glossary-cat="${esc(category.id)}" aria-pressed="${glossaryUI.category === category.id}">${esc(category.cn)} <span>${esc(category.en)}</span></button>`))
+      .join("");
+
+    app.innerHTML = `
+      <div class="glossary-view">
+        <div class="glossary-head">
+          <div class="eyebrow"><span>GLOSSARY</span><span>术语表</span></div>
+          <h1 tabindex="-1">把黑话变成人话</h1>
+          <p class="glossary-lede">这个词在胸部 CT 或课题里是什么意思？<br><span class="en-detail">Tap the speaker to hear a term in Chinese and English.</span></p>
+        </div>
+        <div class="glossary-tools">
+          <label class="sr-only" for="glossarySearch">搜索术语</label>
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 16l4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+            <input id="glossarySearch" type="search" placeholder="搜中文或 English…" value="${esc(glossaryUI.query)}" autocomplete="off">
+          </div>
+          <div class="filter-row" aria-label="按类别筛选">${filters}</div>
+        </div>
+        <div class="glossary-count" id="glossaryCount" role="status">共 ${glossary.terms.length} 个词</div>
+        <div class="glossary-grid" id="glossaryGrid">${glossary.terms.map(glossaryCard).join("")}</div>
+        <p class="glossary-empty" id="glossaryEmpty" hidden>没有找到这个词。<br><span class="en-detail">No matching term. Try another word.</span></p>
+      </div>`;
+
+    document.title = "术语表 · 胸 CT 五分钟";
+    applyGlossaryFilter();
+  }
+
+  function applyGlossaryFilter() {
+    const cards = Array.from(document.querySelectorAll("[data-glossary-card]"));
+    if (!cards.length) return;
+    const query = glossaryUI.query.trim().toLowerCase();
+    let visible = 0;
+    cards.forEach((card) => {
+      const matchesCategory = glossaryUI.category === "all" || card.dataset.category === glossaryUI.category;
+      const matchesQuery = !query || card.dataset.search.includes(query);
+      const show = matchesCategory && matchesQuery;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    const count = document.getElementById("glossaryCount");
+    if (count) count.textContent = `显示 ${visible} / ${glossary.terms.length} 个词`;
+    const empty = document.getElementById("glossaryEmpty");
+    if (empty) empty.hidden = visible !== 0;
+  }
+
+  function viewerLobe(id) {
+    return ctViewer.lobes.find((lobe) => lobe.id === id) || ctViewer.lobes[0];
+  }
+
+  function viewerLobeName(key) {
+    const lobe = ctViewer.lobes.find((item) => item.id === key);
+    return lobe ? lobe.cn : key;
+  }
+
+  function viewerPathFor(plane, index, lobeId) {
+    const lobe = viewerLobe(lobeId);
+    if (!lobe || !lobe.keys.length) return "";
+    const paths = plane.lobePaths[index] || {};
+    return lobe.keys.map((key) => paths[key] || "").filter(Boolean).join(" ");
+  }
+
+  function viewerVisibleLobeNames(plane, index) {
+    const paths = plane.lobePaths[index] || {};
+    return ["RUL", "RML", "RLL", "LUL", "LLL"]
+      .filter((key) => Boolean(paths[key]))
+      .map(viewerLobeName);
+  }
+
+  function nearestViewerSliceForLobe(plane, lobeId) {
+    const lobe = viewerLobe(lobeId);
+    if (!lobe || !lobe.keys.length) return null;
+    const current = viewerState.index[viewerState.plane] ?? plane.defaultIndex;
+    for (let distance = 0; distance < plane.count; distance += 1) {
+      for (const target of [current - distance, current + distance]) {
+        if (target < 0 || target >= plane.count) continue;
+        if (viewerPathFor(plane, target, lobeId)) return target;
+      }
+    }
+    return null;
+  }
+
+  function ensureViewerLobeSlice() {
+    if (viewerState.lobe === "none") return;
+    const planeId = viewerState.plane;
+    const plane = ctViewer.planes[planeId];
+    const current = viewerState.index[planeId] ?? plane.defaultIndex;
+    if (viewerPathFor(plane, current, viewerState.lobe)) return;
+    const representative = plane.representative && plane.representative[viewerState.lobe];
+    if (Number.isInteger(representative)) {
+      viewerState.index[planeId] = representative;
+      return;
+    }
+    const nearest = nearestViewerSliceForLobe(plane, viewerState.lobe);
+    if (nearest !== null) viewerState.index[planeId] = nearest;
+  }
+
+  function viewerLandmark(plane, index) {
+    return (plane.landmarks || []).find((landmark) => landmark.index === index) || null;
+  }
+
+  function preloadViewerAround(planeId, index) {
+    const plane = ctViewer.planes[planeId];
+    if (!plane) return;
+    for (let offset = -4; offset <= 4; offset += 1) {
+      const target = index + offset;
+      if (target < 0 || target >= plane.count) continue;
+      const path = plane.images[target];
+      if (viewerPreloaded.has(path)) continue;
+      viewerPreloaded.add(path);
+      const preload = new Image();
+      preload.decoding = "async";
+      preload.src = assetUrl(path);
+    }
+  }
+
+  function applyViewerSlice(planeId, index, { syncSlider = true } = {}) {
+    const plane = ctViewer.planes[planeId];
+    if (!plane) return;
+    const safeIndex = Math.max(0, Math.min(Number(index) || 0, plane.count - 1));
+    viewerState.index[planeId] = safeIndex;
+
+    const image = document.getElementById("viewerImage");
+    const overlay = document.getElementById("viewerOverlay");
+    const path = document.getElementById("viewerPath");
+    const count = document.getElementById("viewerCount");
+    const slider = document.getElementById("viewerSlider");
+    const prev = document.getElementById("viewerPrev");
+    const next = document.getElementById("viewerNext");
+    const position = document.getElementById("viewerPosition");
+    const lobeStatus = document.getElementById("viewerLobeStatus");
+    const visibleLobes = document.getElementById("viewerVisibleLobes");
+    if (!image || !overlay || !path) return;
+
+    const landmark = viewerLandmark(plane, safeIndex);
+    image.src = assetUrl(plane.images[safeIndex]);
+    image.alt = `${plane.nameCN} CT 教学示例，第 ${safeIndex + 1} / ${plane.count} 张${landmark ? `，${landmark.cn}` : ""}`;
+    overlay.setAttribute("viewBox", `0 0 ${plane.width} ${plane.height}`);
+    const d = viewerPathFor(plane, safeIndex, viewerState.lobe);
+    path.setAttribute("d", d);
+    path.style.opacity = d ? "1" : "0";
+    if (count) count.textContent = `第 ${safeIndex + 1} / ${plane.count} 张`;
+    if (slider) {
+      if (syncSlider) slider.value = String(safeIndex);
+      slider.setAttribute("aria-valuetext", `第 ${safeIndex + 1} / ${plane.count} 张${landmark ? `，${landmark.cn}` : ""}`);
+    }
+    if (prev) prev.disabled = safeIndex === 0;
+    if (next) next.disabled = safeIndex === plane.count - 1;
+    if (position) {
+      position.innerHTML = landmark
+        ? `当前位置：<strong>${esc(landmark.cn)}</strong> <span class="en-detail">${esc(landmark.en)}</span>`
+        : "当前位置：自由滑块 <span class=\"en-detail\">free position</span>";
+    }
+
+    const selectedLobe = viewerLobe(viewerState.lobe);
+    if (lobeStatus) {
+      if (!selectedLobe || selectedLobe.id === "none") lobeStatus.textContent = "当前不高亮任何肺叶。";
+      else if (!d) lobeStatus.textContent = `这一层没有切到${selectedLobe.cn}。`;
+      else lobeStatus.textContent = `高亮：${selectedLobe.cn} · ${selectedLobe.en}`;
+    }
+    if (visibleLobes) {
+      const names = viewerVisibleLobeNames(plane, safeIndex);
+      visibleLobes.textContent = names.length
+        ? `这一层可见：${names.join("、")}`
+        : "这一层没有肺叶分割标签。";
+    }
+
+    document.querySelectorAll("[data-viewer-jump]").forEach((button) => {
+      const active = Number(button.dataset.viewerJump) === safeIndex;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    preloadViewerAround(planeId, safeIndex);
+  }
+
+  function renderViewer() {
+    currentAudioBase = null;
+    const plane = ctViewer.planes[viewerState.plane] || ctViewer.planes.axial;
+    viewerState.plane = Object.keys(ctViewer.planes).find((id) => ctViewer.planes[id] === plane);
+    const index = Math.max(0, Math.min(viewerState.index[viewerState.plane] ?? plane.defaultIndex, plane.count - 1));
+    viewerState.index[viewerState.plane] = index;
+    const landmark = viewerLandmark(plane, index);
+    const markers = Object.entries(plane.markers || {}).map(([position, letter]) =>
+      `<span class="viewer-marker viewer-marker--${esc(position)}" aria-hidden="true">${esc(letter)}</span>`
+    ).join("");
+
+    const planeTabs = ["axial", "coronal", "sagittal"].map((planeId) => {
+      const item = ctViewer.planes[planeId];
+      if (!item) return "";
+      const active = planeId === viewerState.plane;
+      return `<button class="plane-tab${active ? " is-active" : ""}" type="button" role="tab" id="plane-tab-${planeId}" aria-selected="${active}" aria-controls="viewerImage" data-viewer-plane="${planeId}">${esc(item.nameCN)} <span>${esc(item.nameEN)}</span></button>`;
+    }).join("");
+
+    const lobeButtons = ctViewer.lobes.map((lobe) => {
+      const active = lobe.id === viewerState.lobe;
+      const groupClass = ["none", "right", "left", "all"].includes(lobe.id) ? " viewer-lobe-btn--group" : "";
+      return `<button class="viewer-lobe-btn${groupClass}${active ? " is-active" : ""}" type="button" data-viewer-lobe="${esc(lobe.id)}" aria-pressed="${active}">${esc(lobe.cn)} <span>${esc(lobe.en)}</span></button>`;
+    }).join("");
+
+    const jumpButtons = (plane.landmarks || []).length
+      ? plane.landmarks.map((item) =>
+          `<button class="viewer-jump${item.index === index ? " is-active" : ""}" type="button" data-viewer-jump="${item.index}" aria-pressed="${item.index === index}">${esc(item.cn)} <span>${esc(item.en)}</span></button>`
+        ).join("")
+      : '<p class="viewer-empty">这个切面没有预设跳转点，直接拖动滑块。</p>';
+
+    app.innerHTML = `
+      <div class="viewer-view">
+        <div class="viewer-head">
+          <div class="eyebrow"><span>DYNAMIC READING</span><span>动态读片</span></div>
+          <h1 tabindex="-1">把 CT 一页一页滑过去</h1>
+          <p class="viewer-lede">同一套公开 CT，三个切面。拖滑块或按 ← → 看不同位置；点肺叶看范围。<br><span class="en-detail">One public teaching CT, three planes. Scroll, switch planes, highlight lobes.</span></p>
+        </div>
+        <div class="viewer-layout">
+          <section class="viewer-main" aria-label="CT 动态图像">
+            <div class="viewer-toolbar">
+              <div class="plane-tabs" role="tablist" aria-label="切面">${planeTabs}</div>
+              <div class="viewer-count" id="viewerCount">第 ${index + 1} / ${plane.count} 张</div>
+            </div>
+            <div class="viewer-frame" id="viewerFrame" style="aspect-ratio:${plane.width}/${plane.height}">
+              <img id="viewerImage" src="${esc(assetUrl(plane.images[index]))}" alt="${esc(plane.nameCN)} CT 教学示例，第 ${index + 1} / ${plane.count} 张${landmark ? `，${esc(landmark.cn)}` : ""}" decoding="async">
+              <svg id="viewerOverlay" viewBox="0 0 ${plane.width} ${plane.height}" aria-hidden="true"><path id="viewerPath" d="" fill-rule="evenodd"></path></svg>
+              ${markers}
+              <span class="viewer-badge">教学示例 · not for diagnosis</span>
+            </div>
+            <div class="viewer-controls">
+              <div class="viewer-slider-labels">
+                <span>${esc(plane.startLabelCN)} <small>${esc(plane.startLabelEN)}</small></span>
+                <span>${esc(plane.endLabelCN)} <small>${esc(plane.endLabelEN)}</small></span>
+              </div>
+              <label class="sr-only" for="viewerSlider">${esc(plane.nameCN)} CT 层面</label>
+              <input class="viewer-slider" id="viewerSlider" type="range" min="0" max="${plane.count - 1}" value="${index}" step="1" aria-label="${esc(plane.nameCN)} CT 层面">
+              <div class="viewer-steprow">
+                <button class="viewer-stepbtn" type="button" id="viewerPrev" data-viewer-step="-1">← 上一张</button>
+                <button class="viewer-stepbtn" type="button" id="viewerNext" data-viewer-step="1">下一张 →</button>
+                <span class="viewer-keyhint">键盘 ← → 也可以</span>
+              </div>
+            </div>
+          </section>
+          <aside class="viewer-side">
+            <section class="viewer-panel">
+              <div class="eyebrow">PLANE · 切面</div>
+              <h2>${esc(plane.nameCN)} <span>${esc(plane.nameEN)}</span></h2>
+              <p class="viewer-hint">${esc(plane.hintCN)}<br><span class="en-detail">${esc(plane.hintEN)}</span></p>
+              <p class="viewer-position" id="viewerPosition"></p>
+            </section>
+            <section class="viewer-panel">
+              <div class="eyebrow">HIGHLIGHT · 肺叶高亮</div>
+              <div class="viewer-lobe-buttons">${lobeButtons}</div>
+              <p class="viewer-auto-note">当前层没有所选肺叶时，会自动跳到最近可见的层面。</p>
+              <p class="viewer-lobe-status" id="viewerLobeStatus">当前不高亮任何肺叶。</p>
+              <p class="viewer-visible" id="viewerVisibleLobes"></p>
+            </section>
+            <section class="viewer-panel">
+              <div class="eyebrow">JUMP · 定位</div>
+              <div class="viewer-jump-list">${jumpButtons}</div>
+            </section>
+            <section class="viewer-panel viewer-source">
+              <div class="eyebrow">SOURCE · 来源</div>
+              <p>公开 CT 教学示例；数据集标注为 no_pathology，未做临床复核，不用于诊断。肺叶轮廓来自公开分割标签。</p>
+              <p class="en-detail">Public teaching CT example, dataset-labelled no_pathology. Not clinically reviewed; not for diagnosis. Lobe contours come from public segmentation labels.</p>
+              <p class="viewer-source-credit">TotalSegmentator-CT-Lite · case s1278 · CC BY 4.0<br>以同一原始体数据重建三个标准切面。</p>
+              <a class="viewer-source-link" href="#/lesson/lobes-pleura/0">先学“肺叶与胸膜” →</a>
+            </section>
+          </aside>
+        </div>
+      </div>`;
+
+    document.title = "动态读片 · 胸 CT 五分钟";
+    applyViewerSlice(viewerState.plane, index);
+  }
+
+  function parseHash() {
+    const raw = location.hash.replace(/^#/, "");
+    if (!raw || raw === "/" || raw === "/home") return { view: "home" };
+    if (raw === "/glossary") return { view: "glossary" };
+    if (raw === "/viewer") return { view: "viewer" };
+    const match = raw.match(/^\/lesson\/([a-z0-9-]+)(?:\/(\d+))?$/);
+    if (match && lessonInfo[match[1]]) {
+      return { view: "lesson", id: match[1], step: Number(match[2] || 0) };
+    }
+    return null;
+  }
+
+  function render() {
+    stopAudio();
+    const route = parseHash();
+    if (!route) {
+      history.replaceState(null, "", "#/home");
+      render();
+      return;
+    }
+    currentRoute = route;
+    setActiveNav(route.view);
+    updateTodayUI();
+    updateSoundUI();
+
+    if (route.view === "home") {
+      renderHome();
+    } else if (route.view === "glossary") {
+      renderGlossary();
+    } else if (route.view === "viewer") {
+      renderViewer();
+    } else {
+      renderLesson(route.id, route.step);
+    }
+
+    window.scrollTo(0, 0);
+    const heading = app.querySelector("h1, h2");
+    if (heading) {
+      window.requestAnimationFrame(() => heading.focus({ preventScroll: true }));
+    }
+  }
+
+  function completeLesson(id) {
+    if (!lessonInfo[id]) return;
+    const today = dateKey();
+    state.completed[id] = today;
+    state.passed[id] = true;
+    if (!state.checkins.includes(today)) state.checkins.push(today);
+    state.lastLesson = id;
+    state.lastStep = lessonInfo[id].lesson.steps.length + 1;
+    saveState();
+    updateTodayUI();
+    liveAnnouncer.textContent = "本课已完成，今日已打卡。";
+    render();
+  }
+
+  function answerQuiz(button) {
+    if (currentRoute.view !== "lesson") return;
+    const id = currentRoute.id;
+    const info = lessonInfo[id];
+    const quiz = info.lesson.quiz;
+    const optionIndex = Number(button.dataset.optionIndex);
+    const option = quiz.options[optionIndex];
+    if (!option) return;
+    stopAudio();
+
+    const options = Array.from(app.querySelectorAll(".option"));
+    const feedback = document.getElementById("quizFeedback");
+    const next = document.getElementById("quizNext");
+
+    if (option.correct) {
+      state.passed[id] = true;
+      saveState();
+      options.forEach((item) => {
+        item.disabled = true;
+        if (Number(item.dataset.optionIndex) === optionIndex) item.classList.add("is-correct");
+      });
+      if (next) next.disabled = false;
+      if (feedback) {
+        feedback.innerHTML = `<strong>${esc(quiz.correctCN)}</strong><br><span class="en-detail">${esc(quiz.correctEN)}</span>`;
+        feedback.classList.add("is-visible");
+      }
+      liveAnnouncer.textContent = quiz.correctCN;
+    } else {
+      button.classList.add("is-wrong");
+      button.disabled = true;
+      if (feedback) {
+        feedback.innerHTML = `${esc(quiz.wrongCN)}<br><span class="en-detail">${esc(quiz.wrongEN)}</span>`;
+        feedback.classList.add("is-visible");
+      }
+      liveAnnouncer.textContent = quiz.wrongCN;
+    }
+  }
+
+  // Event delegation: lesson rendering is data-driven and replaced on each route.
+  app.addEventListener("click", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target) return;
+
+    const termLangButton = target.closest("[data-term-lang]");
+    if (termLangButton) {
+      const termId = termLangButton.dataset.termId || termLangButton.dataset.term;
+      const lang = termLangButton.dataset.termLang;
+      if (termId && lang) playUrls([`assets/audio/terms/${termId}-${lang}.m4a`]);
+      return;
+    }
+
+    const annotationShow = target.closest("[data-annotation-show]");
+    if (annotationShow) {
+      const root = annotationShow.closest("[data-annotation-root]");
+      if (root) {
+        root.dataset.revealed = "true";
+        liveAnnouncer.textContent = "标注已显示。";
+        root.querySelector(".annotation-name")?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const annotationHide = target.closest("[data-annotation-hide]");
+    if (annotationHide) {
+      const root = annotationHide.closest("[data-annotation-root]");
+      if (root) {
+        root.dataset.revealed = "false";
+        liveAnnouncer.textContent = "标注已隐藏。";
+        root.querySelector("[data-annotation-show]")?.focus({ preventScroll: true });
+      }
+      return;
+    }
+
+    const annotationFocus = target.closest("[data-annotation-focus]");
+    if (annotationFocus) {
+      const root = annotationFocus.closest("[data-annotation-root]");
+      const item = annotationFocus.closest("[data-annotation-item]");
+      if (root && item) {
+        const turnOn = !item.classList.contains("is-focused");
+        root.querySelectorAll("[data-annotation-item]").forEach((node) => node.classList.remove("is-focused"));
+        root.querySelectorAll("[data-annotation-ring]").forEach((node) => node.classList.remove("is-focused"));
+        root.querySelectorAll("[data-annotation-focus]").forEach((node) => node.setAttribute("aria-pressed", "false"));
+        if (turnOn) {
+          item.classList.add("is-focused");
+          const ring = root.querySelector(`[data-annotation-ring="${item.dataset.annotationItem}"]`);
+          if (ring) ring.classList.add("is-focused");
+          annotationFocus.setAttribute("aria-pressed", "true");
+        }
+      }
+      return;
+    }
+
+    const langButton = target.closest("[data-lang][data-audio-base]");
+    if (langButton) {
+      playAudioBase(langButton.dataset.audioBase, langButton.dataset.lang);
+      return;
+    }
+
+    const option = target.closest(".option[data-option-index]");
+    if (option) {
+      answerQuiz(option);
+      return;
+    }
+
+    const goButton = target.closest("[data-go]");
+    if (goButton && !goButton.disabled) {
+      location.hash = goButton.dataset.go;
+      return;
+    }
+
+    const planeButton = target.closest("[data-viewer-plane]");
+    if (planeButton) {
+      viewerState.plane = planeButton.dataset.viewerPlane;
+      ensureViewerLobeSlice();
+      renderViewer();
+      app.querySelector(`[data-viewer-plane="${viewerState.plane}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+
+    const lobeButton = target.closest("[data-viewer-lobe]");
+    if (lobeButton) {
+      viewerState.lobe = lobeButton.dataset.viewerLobe;
+      ensureViewerLobeSlice();
+      renderViewer();
+      app.querySelector(`[data-viewer-lobe="${viewerState.lobe}"]`)?.focus({ preventScroll: true });
+      return;
+    }
+
+    const jumpButton = target.closest("[data-viewer-jump]");
+    if (jumpButton) {
+      applyViewerSlice(viewerState.plane, Number(jumpButton.dataset.viewerJump));
+      return;
+    }
+
+    const stepButton = target.closest("[data-viewer-step]");
+    if (stepButton && !stepButton.disabled) {
+      applyViewerSlice(viewerState.plane, viewerState.index[viewerState.plane] + Number(stepButton.dataset.viewerStep));
+      return;
+    }
+
+    const completeButton = target.closest("[data-complete-lesson]");
+    if (completeButton) {
+      completeLesson(completeButton.dataset.completeLesson);
+      return;
+    }
+
+    const categoryButton = target.closest("[data-glossary-cat]");
+    if (categoryButton) {
+      glossaryUI.category = categoryButton.dataset.glossaryCat;
+      document.querySelectorAll("[data-glossary-cat]").forEach((chip) => {
+        const active = chip.dataset.glossaryCat === glossaryUI.category;
+        chip.classList.toggle("is-active", active);
+        chip.setAttribute("aria-pressed", String(active));
+      });
+      applyGlossaryFilter();
+    }
+  });
+
+  app.addEventListener("input", (event) => {
+    if (event.target && event.target.id === "glossarySearch") {
+      glossaryUI.query = event.target.value;
+      applyGlossaryFilter();
+    } else if (event.target && event.target.id === "viewerSlider") {
+      applyViewerSlice(viewerState.plane, Number(event.target.value), { syncSlider: false });
+    }
+  });
+
+  soundToggle.addEventListener("click", () => {
+    state.soundOn = !state.soundOn;
+    saveState();
+    updateSoundUI();
+    if (!state.soundOn) {
+      stopAudio();
+    } else if (currentAudioBase) {
+      playAudioBase(currentAudioBase, "both");
+    }
+  });
+
+  resetBtn.addEventListener("click", () => {
+    if (!window.confirm("清除本机上的课程进度和打卡记录？这个操作不能撤销。")) return;
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_KEY);
+    } catch (err) {
+      // Nothing else to do.
+    }
+    state = {
+      version: 2,
+      completed: {},
+      passed: {},
+      lastLesson: null,
+      lastStep: 0,
+      checkins: [],
+      soundOn: true
+    };
+    updateSoundUI();
+    updateTodayUI();
+    render();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) stopAudio();
+  });
+  window.addEventListener("hashchange", render);
+
+  footerCount.textContent = `${orderedLessons.length} 节短课 · ${glossary.terms.length} 个术语 · ${Object.values(ctViewer.planes).reduce((sum, plane) => sum + plane.count, 0)} 张 CT 切片`;
+
+  if (!location.hash) history.replaceState(null, "", "#/home");
+  render();
+})();

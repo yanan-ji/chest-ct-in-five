@@ -1,0 +1,50 @@
+# 胸 CT 五分钟 · Chest CT in Five
+
+为「解码人体三维解剖指纹与解剖信息学」课题准备的胸部 CT 入门学习网站：
+中文理解 + 英文术语 + 双语语音 + 配图，一次只学一个概念。
+
+**在线访问：<https://yanan-ji.github.io/chest-ct-in-five/>**
+
+- 5 个模块 · 21 节短课 · 55 个术语卡
+- 动态读片器：584 张 CT 切片、三切面、肺叶高亮
+- 课程内交互标注、骨盆 landmark 模块
+
+## 使用
+
+直接用桌面或手机浏览器打开上面的网址即可，不需要安装或登录。
+学习进度保存在浏览器本地（localStorage），清除浏览器数据后会丢失。
+本仓库是纯静态网站，没有后端服务。
+
+## 目录
+
+| 路径 | 内容 |
+| --- | --- |
+| `index.html` | 网站入口 |
+| `app.js` / `styles.css` | 前端逻辑与样式 |
+| `content/` | 课程、术语、读片器与标注数据 |
+| `assets/` | 图片、语音、CT 切片等静态资源 |
+
+## 更新
+
+修改源文件后推送到 `main` 分支，GitHub Pages 会自动重新发布（通常 1 分钟左右）。
+
+## 声明
+
+本站内容仅用于医学入门学习交流，不用于个体诊断，不替代医生或影像科意见。
+影像标注、分割轮廓与示意图均为教学用途的近似表达，具体病例请以原始报告、临床语境和所在机构规范为准。
+
+## 素材与许可
+
+- 真实 CT：Mikael Häggström，*High-resolution computed tomograph of a normal thorax, axial plane (42)*，
+  Public Domain / CC0，Wikimedia Commons。
+  <https://commons.wikimedia.org/wiki/File:High-resolution_computed_tomograph_of_a_normal_thorax,_axial_plane_(42).jpg>
+- 动态读片 CT 与肺叶分割：**TotalSegmentator-CT-Lite**（Hugging Face，CC BY 4.0），case `s1278`。
+  原始论文：Wasserthal J, Breit HC, Meyer MT, et al. *TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images*.
+  Radiology: Artificial Intelligence. 2023;5(5):e230024. DOI: 10.1148/ryai.230024。
+  数据集：<https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite>
+- 骨骼课程 CT / mask / landmark：**MedPelvis3D v4.0.0**，病例 `600001`，CC BY 4.0。
+  DOI: 10.5281/zenodo.23290740 ｜ <https://zenodo.org/records/23290740>
+- 其余示意图（`two-trees.svg`、`paired-bronchus.svg`、`left-atrium.svg` 等）为本项目原创 SVG，仅作教学示意。
+- 语音：macOS 系统语音 `Tingting` / `Samantha` 合成，供本地学习样片使用。
+
+本仓库内容归原作者所有；第三方素材以其各自许可为准。

@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-labelledby="title desc">
+  <title id="title">CT windows and contrast</title>
+  <desc id="desc">Four schematic panels: lung window, mediastinal window, non-contrast and contrast-enhanced CT.</desc>
+  <defs>
+    <radialGradient id="wcg" cx="50%" cy="46%" r="62%">
+      <stop offset="0" stop-color="#F2E9DA"/>
+      <stop offset="1" stop-color="#F2E9DA" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <circle cx="320" cy="260" r="260" fill="url(#wcg)"/>
+
+  <!-- 2 x 2 panels -->
+  <g>
+    <!-- lung window -->
+    <rect x="43" y="58" width="270" height="200" rx="18" fill="#121B1C" stroke="#758079" stroke-width="2"/>
+    <ellipse cx="178" cy="158" rx="109" ry="78" fill="#1B2525"/>
+    <path d="M170 96 C125 92 83 116 76 158 C69 199 102 225 143 220 C160 217 162 190 162 157 Z" fill="#0A1213"/>
+    <path d="M186 96 C231 92 273 116 280 158 C287 199 254 225 213 220 C196 217 194 190 194 157 Z" fill="#0A1213"/>
+    <path d="M161 124 C129 125 107 139 99 158 M168 143 C133 155 116 176 112 200 M195 123 C227 125 249 139 257 158 M188 143 C223 155 240 176 244 200" fill="none" stroke="#D7E9DE" stroke-width="2.5" stroke-linecap="round" opacity=".8"/>
+    <ellipse cx="178" cy="162" rx="21" ry="47" fill="#E1E0D7"/>
+
+    <!-- mediastinal window -->
+    <rect x="327" y="58" width="270" height="200" rx="18" fill="#121B1C" stroke="#758079" stroke-width="2"/>
+    <ellipse cx="462" cy="158" rx="109" ry="78" fill="#242D2C"/>
+    <path d="M454 96 C409 92 367 116 360 158 C353 199 386 225 427 220 C444 217 446 190 446 157 Z" fill="#0E1717"/>
+    <path d="M470 96 C515 92 557 116 564 158 C571 199 538 225 497 220 C480 217 478 190 478 157 Z" fill="#0E1717"/>
+    <ellipse cx="462" cy="162" rx="21" ry="47" fill="#B5B9B4"/>
+    <path d="M450 150 C430 139 411 137 392 143 M474 150 C494 139 513 137 532 143" fill="none" stroke="#B5B9B4" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="473" cy="156" r="14" fill="#D8DAD4"/>
+    <circle cx="486" cy="176" r="11" fill="#C7CBC5"/>
+    <circle cx="447" cy="169" r="10" fill="#C7CBC5"/>
+
+    <!-- non contrast -->
+    <rect x="43" y="273" width="270" height="200" rx="18" fill="#111A1B" stroke="#758079" stroke-width="2"/>
+    <ellipse cx="178" cy="373" rx="109" ry="78" fill="#1A2423"/>
+    <path d="M170 311 C125 307 83 331 76 373 C69 414 102 440 143 435 C160 432 162 405 162 372 Z" fill="#0D1516"/>
+    <path d="M186 311 C231 307 273 331 280 373 C287 414 254 440 213 435 C196 432 194 405 194 372 Z" fill="#0D1516"/>
+    <ellipse cx="178" cy="377" rx="21" ry="47" fill="#C9CEC8"/>
+    <path d="M151 356 C130 344 108 345 88 353 M205 356 C226 344 248 345 268 353" fill="none" stroke="#CED3CC" stroke-width="7" stroke-linecap="round"/>
+    <path d="M143 370 C123 365 105 369 89 378 M213 370 C233 365 251 369 267 378" fill="none" stroke="#C0C6BF" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- enhanced -->
+    <rect x="327" y="273" width="270" height="200" rx="18" fill="#111A1B" stroke="#758079" stroke-width="2"/>
+    <ellipse cx="462" cy="373" rx="109" ry="78" fill="#1A2423"/>
+    <path d="M454 311 C409 307 367 331 360 373 C353 414 386 440 427 435 C444 432 446 405 446 372 Z" fill="#0D1516"/>
+    <path d="M470 311 C515 307 557 331 564 373 C571 414 538 440 497 435 C480 432 478 405 478 372 Z" fill="#0D1516"/>
+    <ellipse cx="462" cy="377" rx="21" ry="47" fill="#DADFDA"/>
+    <path d="M435 356 C414 344 392 345 372 353 M489 356 C510 344 532 345 552 353" fill="none" stroke="#FFFFFF" stroke-width="8" stroke-linecap="round"/>
+    <path d="M427 370 C407 365 389 369 373 378 M497 370 C517 365 535 369 551 378" fill="none" stroke="#FFFFFF" stroke-width="6" stroke-linecap="round"/>
+    <path d="M425 409 C445 420 480 420 500 409" fill="none" stroke="#F0F4EF" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- labels -->
+  <g font-family="PingFang SC, sans-serif" font-size="13" font-weight="650" fill="#425551" text-anchor="middle">
+    <text x="178" y="42">肺窗 · lung window</text>
+    <text x="462" y="42">纵隔窗 · mediastinal window</text>
+    <text x="178" y="498">平扫 · non-contrast</text>
+    <text x="462" y="498">增强 · contrast-enhanced</text>
+  </g>
+</svg>

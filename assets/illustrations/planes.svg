@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 520" role="img" aria-labelledby="title desc">
+  <title id="title">Three standard planes</title>
+  <desc id="desc">Three side-by-side panels: axial, coronal and sagittal slices through the chest.</desc>
+  <defs>
+    <radialGradient id="plg" cx="50%" cy="45%" r="62%">
+      <stop offset="0" stop-color="#F2E9DA"/>
+      <stop offset="1" stop-color="#F2E9DA" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="plsh" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="3" stdDeviation="2.4" flood-color="#3E3223" flood-opacity=".16"/>
+    </filter>
+  </defs>
+  <circle cx="320" cy="260" r="258" fill="url(#plg)"/>
+
+  <!-- axial -->
+  <g filter="url(#plsh)">
+    <rect x="25" y="106" width="178" height="266" rx="20" fill="#FFF9EF" stroke="#DAC9AD" stroke-width="2"/>
+    <ellipse cx="114" cy="230" rx="67" ry="92" fill="#EADDC7" stroke="#BFAE92" stroke-width="2"/>
+    <path d="M105 186 C81 178 62 194 59 217 C55 243 71 264 93 268 C107 270 112 250 112 230 Z" fill="#788D81"/>
+    <path d="M123 186 C147 178 166 194 169 217 C173 243 157 264 135 268 C121 270 116 250 116 230 Z" fill="#788D81"/>
+    <ellipse cx="114" cy="233" rx="16" ry="31" fill="#DCA38E"/>
+    <circle cx="104" cy="145" r="17" fill="#17343A"/><text x="104" y="151" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#FFF8EB">A</text>
+  </g>
+  <text x="114" y="410" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" font-weight="650" fill="#3B554F">轴位</text>
+  <text x="114" y="432" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#687A72">axial</text>
+
+  <!-- coronal -->
+  <g filter="url(#plsh)">
+    <rect x="231" y="106" width="178" height="266" rx="20" fill="#FFF9EF" stroke="#DAC9AD" stroke-width="2"/>
+    <path d="M320 143 C299 143 290 161 293 183 C271 186 246 199 237 228 C229 255 234 302 246 330 C257 357 283 350 293 324 C303 295 303 258 320 258 C337 258 337 295 347 324 C357 350 383 357 394 330 C406 302 411 255 403 228 C394 199 369 186 347 183 C350 161 341 143 320 143 Z"
+          fill="#EADDC7" stroke="#BFAE92" stroke-width="2"/>
+    <path d="M297 207 C277 207 260 221 256 244 C251 269 258 301 271 315 C284 327 297 313 304 286 C310 262 307 232 307 207 Z" fill="#8FA397"/>
+    <path d="M343 207 C363 207 380 221 384 244 C389 269 382 301 369 315 C356 327 343 313 336 286 C330 262 333 232 333 207 Z" fill="#8FA397"/>
+    <path d="M320 221 C305 219 294 234 298 254 C301 271 314 281 320 287 C326 281 339 271 342 254 C346 234 335 219 320 221 Z" fill="#E2A690"/>
+    <circle cx="304" cy="136" r="17" fill="#17343A"/><text x="304" y="142" text-anchor="middle" font-family="Georgia, serif" font-size="16" fill="#FFF8EB">B</text>
+  </g>
+  <text x="320" y="410" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" font-weight="650" fill="#3B554F">冠状位</text>
+  <text x="320" y="432" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#687A72">coronal</text>
+
+  <!-- sagittal -->
+  <g filter="url(#plsh)">
+    <rect x="437" y="106" width="178" height="266" rx="20" fill="#FFF9EF" stroke="#DAC9AD" stroke-width="2"/>
+    <path d="M530 142 C508 142 494 157 493 180 C487 193 478 214 478 243 C477 278 483 322 496 344 C505 359 525 361 538 346 C553 326 561 289 559 251 C558 225 550 206 541 183 C540 160 548 143 530 142 Z"
+          fill="#EADDC7" stroke="#BFAE92" stroke-width="2"/>
+    <path d="M523 209 C511 208 500 222 499 240 C497 263 503 282 513 288 C524 292 532 277 533 255 C535 237 530 220 523 209 Z" fill="#8FA397"/>
+    <path d="M523 226 C512 226 510 240 513 250 C517 261 523 270 531 267 C540 263 545 244 541 234 C538 224 531 223 523 226 Z" fill="#E2A690"/>
+  </g>
+  <text x="526" y="410" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="15" font-weight="650" fill="#3B554F">矢状位</text>
+  <text x="526" y="432" text-anchor="middle" font-family="Georgia, serif" font-size="15" fill="#687A72">sagittal</text>
+  <text x="320" y="486" text-anchor="middle" font-family="PingFang SC, sans-serif" font-size="13" fill="#7E8378">同一团数据，不同切法 · one volume, three cuts</text>
+</svg>

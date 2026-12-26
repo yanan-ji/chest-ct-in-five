@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 520" role="img" aria-labelledby="t d">
+  <title id="t">landmark 热图与峰值预测点</title>
+  <desc id="d">示意图：一张深色概率热图，最亮的峰值被圈出并标为预测的 landmark 位置。</desc>
+  <defs>
+    <radialGradient id="hot" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ffe2a2" stop-opacity="1"/>
+      <stop offset="18%" stop-color="#ffc86e" stop-opacity=".96"/>
+      <stop offset="46%" stop-color="#d17949" stop-opacity=".58"/>
+      <stop offset="100%" stop-color="#1b3b40" stop-opacity=".1"/>
+    </radialGradient>
+    <pattern id="grid" width="28" height="28" patternUnits="userSpaceOnUse">
+      <path d="M28 0H0V28" fill="none" stroke="#e7d7b4" stroke-opacity=".11" stroke-width="1"/>
+    </pattern>
+    <filter id="glow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+  </defs>
+  <rect x="10" y="10" width="780" height="500" rx="38" fill="#fbf5e8" stroke="#d8c9af" stroke-width="2"/>
+  <text x="57" y="70" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="18" letter-spacing="3" fill="#9a7d58">LANDMARK HEATMAP</text>
+  <text x="57" y="124" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="31" font-weight="700" fill="#1e3c40">热图最亮处 = 预测点</text>
+
+  <rect x="66" y="158" width="668" height="277" rx="27" fill="#10282d" stroke="#2d4b4d" stroke-width="2"/>
+  <rect x="84" y="176" width="632" height="241" rx="18" fill="#153137"/>
+  <rect x="84" y="176" width="632" height="241" rx="18" fill="url(#grid)"/>
+  <circle cx="470" cy="286" r="116" fill="url(#hot)"/>
+  <circle cx="470" cy="286" r="55" fill="#ffcf7e" opacity=".35" filter="url(#glow)"/>
+  <g fill="none" stroke="#ffe4ac" stroke-width="3">
+    <circle cx="470" cy="286" r="34"/>
+    <path d="M470 228v-29 M470 344v29 M405 286h-30 M565 286h30"/>
+  </g>
+  <circle cx="470" cy="286" r="7" fill="#fff5da"/>
+  <path d="M525 226 L655 181" stroke="#ffe2a2" stroke-width="2.5" fill="none"/>
+  <text x="665" y="215" text-anchor="middle" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="18" fill="#ffe0a1">峰值 = 预测点</text>
+  <text x="665" y="242" text-anchor="middle" font-family="Georgia, 'Times New Roman', serif" font-size="15" font-style="italic" fill="#d2be98">brightest peak → coordinate</text>
+
+  <text x="90" y="462" font-family="Georgia, 'Times New Roman', serif" font-size="17" fill="#8e897b">bright = model thinks “probably here”</text>
+  <text x="90" y="488" font-family="'PingFang SC','Hiragino Sans GB','Microsoft YaHei',sans-serif" font-size="14" fill="#8e897b">每个体素一个分数 · 每个 landmark 一张热图</text>
+</svg>
