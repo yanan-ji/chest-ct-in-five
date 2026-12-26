@@ -5,6 +5,7 @@
   const glossary = window.GLOSSARY;
   const ctViewer = window.CT_VIEWER;
   const ctAnnotations = window.CT_ANNOTATIONS || {};
+  const placement = window.PLACEMENT || { titleCN: "分诊小测", titleEN: "Placement check", introCN: "", introEN: "", questions: [] };
   if (!course || !glossary || !ctViewer) return;
 
   const app = document.getElementById("app");
@@ -82,6 +83,8 @@
   let currentAudioBase = null;
   let currentRoute = { view: "home" };
   let glossaryUI = { query: "", category: "all" };
+  let browseFilter = { region: "all", modality: "all" };
+  let placementState = { answers: {}, submitted: false };
   let viewerState = { plane: "axial", lobe: "none", index: {} };
   const viewerPreloaded = new Set();
   const viewerLessonIds = new Set([
@@ -266,7 +269,8 @@
       const active =
         (view === "glossary" && link.dataset.nav === "glossary") ||
         (view === "viewer" && link.dataset.nav === "viewer") ||
-        (view !== "glossary" && view !== "viewer" && link.dataset.nav === "home");
+        (view === "placement" && link.dataset.nav === "placement") ||
+        (view !== "glossary" && view !== "viewer" && view !== "placement" && link.dataset.nav === "home");
       link.classList.toggle("is-active", active);
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -561,6 +565,58 @@
     return { cls: "is-todo", label: "未学" };
   }
 
+  const PLANNED_MODALITIES = ["MRI", "超声", "X 光/DR"];
+
+  function browseChip(kind, value, label) {
+    const active = browseFilter[kind] === value;
+    return `<button class="browse-chip ${active ? "is-active" : ""}" type="button" data-browse-${kind}="${esc(value)}" aria-pressed="${active}">${esc(label)}</button>`;
+  }
+
+  function browsePanelMarkup() {
+    const regions = [...new Set(course.modules.map((m) => m.region).filter(Boolean))];
+    const modalities = [...new Set(course.modules.map((m) => m.modality).filter(Boolean))];
+    const regionButtons = [browseChip("region", "all", "全部"), ...regions.map((r) => browseChip("region", r, r))].join("");
+    const modalityButtons = [browseChip("modality", "all", "全部"), ...modalities.map((m) => browseChip("modality", m, m))].join("");
+    const planned = PLANNED_MODALITIES.map((m) => `<button class="browse-chip is-planned" type="button" disabled>${esc(m)} <small>待加入</small></button>`).join("");
+    return `
+      <section class="browse-panel" id="browse-path" aria-labelledby="browse-title">
+        <div class="browse-head">
+          <div class="eyebrow">CHOOSE A PATH</div>
+          <h3 id="browse-title">自己选：按部位和影像方式</h3>
+          <p>先选部位/主题，再选影像方式。现在已开放 CT；MRI、超声和 X 光/DR 会随内容逐步加入。</p>
+        </div>
+        <div class="browse-row"><span class="browse-label">部位 / 主题</span><div class="browse-chips" role="group" aria-label="按部位或主题筛选">${regionButtons}</div></div>
+        <div class="browse-row"><span class="browse-label">影像方式</span><div class="browse-chips" role="group" aria-label="按影像方式筛选">${modalityButtons}${planned}</div></div>
+        <div class="browse-foot">
+          <p class="browse-count" aria-live="polite" data-browse-count>显示 ${orderedLessons.length} / ${orderedLessons.length} 课</p>
+          <a class="placement-link" href="#/placement">不确定从哪开始？做 8 道分诊小测 <span>Placement check</span> →</a>
+        </div>
+      </section>`;
+  }
+
+  function applyBrowseFilter() {
+    const cards = [...app.querySelectorAll(".module-card")];
+    let shown = 0;
+    for (const card of cards) {
+      const match = (browseFilter.region === "all" || card.dataset.region === browseFilter.region)
+        && (browseFilter.modality === "all" || card.dataset.modality === browseFilter.modality);
+      card.hidden = !match;
+      if (match) shown += card.querySelectorAll(".lesson-tile").length;
+    }
+    const count = app.querySelector("[data-browse-count]");
+    if (count) count.textContent = `显示 ${shown} / ${orderedLessons.length} 课`;
+    app.querySelectorAll("[data-browse-region]").forEach((button) => {
+      const active = button.dataset.browseRegion === browseFilter.region;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    app.querySelectorAll("[data-browse-modality]").forEach((button) => {
+      const active = button.dataset.browseModality === browseFilter.modality;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+  }
+
   function renderHome() {
     currentAudioBase = null;
     const done = completedCount();
@@ -609,7 +665,7 @@
       }).join("");
 
       return `
-        <section class="module-card" data-accent="${esc(module.accent)}" aria-labelledby="module-${esc(module.id)}-title">
+        <section class="module-card" data-accent="${esc(module.accent)}" data-region="${esc(module.region || "")}" data-modality="${esc(module.modality || "")}" aria-labelledby="module-${esc(module.id)}-title">
           <div class="module-head">
             <div class="module-number">${esc(module.no)}</div>
             <div class="module-head-copy">
@@ -675,6 +731,8 @@
           <span class="viewer-banner-arrow" aria-hidden="true">→</span>
         </a>
 
+        ${browsePanelMarkup()}
+
         <section class="course-map" id="course-map" aria-labelledby="course-map-title">
           <div class="section-heading">
             <div>
@@ -691,6 +749,93 @@
       </div>`;
 
     document.title = "影像解剖五分钟 · Imaging Anatomy in Five";
+    applyBrowseFilter();
+  }
+
+  function placementWrongQuestions() {
+    return placement.questions.filter((q) => {
+      const correct = q.options.findIndex((o) => o.correct);
+      return placementState.answers[q.id] !== String(correct);
+    });
+  }
+
+  function placementResultHtml() {
+    if (!placementState.submitted) return "";
+    const wrong = placementWrongQuestions();
+    if (!wrong.length) {
+      return `
+        <section class="placement-result" id="placementResult" tabindex="-1" aria-labelledby="placement-result-title">
+          <div class="eyebrow">推荐起点</div>
+          <h2 id="placement-result-title">基础题都答对了</h2>
+          <p>可以直接从“胸部 · CT”主线开始。也可以回学习地图按部位和影像方式自己选。</p>
+          <div class="placement-result-actions">
+            <a class="primary-btn primary-btn--small" href="#/lesson/chest-overview/0"><span class="btn-cn">从胸部 CT 开始</span><span class="btn-en">Start with chest CT</span>${arrowIcon()}</a>
+            <a class="ghost-btn" href="#/home">自己选课 <span>Browse</span></a>
+            <button class="ghost-btn" type="button" data-placement-reset>重做 <span>Again</span></button>
+          </div>
+        </section>`;
+    }
+    const byLesson = new Map();
+    for (const q of wrong) if (!byLesson.has(q.lesson)) byLesson.set(q.lesson, q);
+    const items = [...byLesson.entries()].map(([id, q]) => {
+      const info = lessonInfo[id];
+      return `<li><a href="#/lesson/${id}/${q.step}">${esc(info.lesson.titleCN)}</a><span>${esc(q.topicCN)}</span></li>`;
+    }).join("");
+    return `
+      <section class="placement-result" id="placementResult" tabindex="-1" aria-labelledby="placement-result-title">
+        <div class="eyebrow">推荐起点</div>
+        <h2 id="placement-result-title">先补这些前置</h2>
+        <p>按照没答对或空着的题，建议先看下面这些内容。其他已经会的部分可以直接跳过。</p>
+        <ol class="placement-recommend-list">${items}</ol>
+        <div class="placement-result-actions">
+          <a class="ghost-btn" href="#/home">去自选课 <span>Browse</span></a>
+          <button class="ghost-btn" type="button" data-placement-reset>重做 <span>Again</span></button>
+        </div>
+      </section>`;
+  }
+
+  function renderPlacement() {
+    currentAudioBase = null;
+    const locked = placementState.submitted;
+    const cards = placement.questions.map((q, qi) => {
+      const correct = q.options.findIndex((o) => o.correct);
+      const picked = placementState.answers[q.id];
+      const resultClass = locked ? (picked === String(correct) ? "is-correct" : "is-wrong") : "";
+      const options = q.options.map((o, oi) => `
+        <label class="placement-option">
+          <input type="radio" name="placement-${esc(q.id)}" value="${oi}" ${picked === String(oi) ? "checked" : ""} ${locked ? "disabled" : ""}>
+          <span><b>${esc(o.cn)}</b> <small>${esc(o.en)}</small></span>
+        </label>`).join("");
+      return `
+        <fieldset class="placement-q ${resultClass}" data-placement-question="${esc(q.id)}">
+          <legend><span class="placement-no">${pad(qi + 1)}</span><span>${esc(q.topicCN)}</span><small>${esc(q.topicEN)}</small></legend>
+          <p class="placement-prompt">${esc(q.questionCN)}<span class="en-detail">${esc(q.questionEN)}</span></p>
+          <div class="placement-options">${options}</div>
+          ${locked ? `<p class="placement-explain">${esc(q.explainCN)} <span class="en-detail">${esc(q.explainEN)}</span></p>` : ""}
+        </fieldset>`;
+    }).join("");
+
+    app.innerHTML = `
+      <div class="placement-view">
+        <div class="lesson-toolbar">
+          <a class="back-link" href="#/home">← <span>学习地图</span></a>
+          <div class="lesson-context">${placement.questions.length} 道题 · 不计分</div>
+        </div>
+        <header class="placement-head">
+          <div class="eyebrow">PLACEMENT CHECK</div>
+          <h1 id="placement-title" tabindex="-1">${esc(placement.titleCN)} <span>${esc(placement.titleEN)}</span></h1>
+          <p>${esc(placement.introCN)}<br><span class="en-detail">${esc(placement.introEN)}</span></p>
+          <p class="placement-skip">想直接自己选？<a href="#/home">回学习地图，按部位和影像方式筛选</a></p>
+        </header>
+        ${placementResultHtml()}
+        <div class="placement-grid">${cards}</div>
+        ${locked ? "" : `<div class="placement-actions"><button class="primary-btn" type="button" data-placement-submit><span class="btn-cn">看推荐起点</span><span class="btn-en">See my starting point</span>${arrowIcon()}</button><p>不会的题可以空着；不会扣分。答案只用来给学习路线建议。</p></div>`}
+        <p class="placement-note">这里只给学习顺序建议，不是考试，也不评价医学能力。</p>
+      </div>`;
+    document.title = "分诊小测 · 影像解剖五分钟";
+    if (locked) {
+      window.requestAnimationFrame(() => document.getElementById("placementResult")?.scrollIntoView({ block: "start" }));
+    }
   }
 
   function glossaryCard(term) {
@@ -989,6 +1134,7 @@
     if (!raw || raw === "/" || raw === "/home") return { view: "home" };
     if (raw === "/glossary") return { view: "glossary" };
     if (raw === "/viewer") return { view: "viewer" };
+    if (raw === "/placement") return { view: "placement" };
     const match = raw.match(/^\/lesson\/([a-z0-9-]+)(?:\/(\d+))?$/);
     if (match && lessonInfo[match[1]]) {
       return { view: "lesson", id: match[1], step: Number(match[2] || 0) };
@@ -1016,6 +1162,8 @@
       renderGlossary();
     } else if (route.view === "viewer") {
       renderViewer();
+    } else if (route.view === "placement") {
+      renderPlacement();
     } else {
       renderLesson(route.id, route.step);
     }
@@ -1083,6 +1231,40 @@
   app.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+
+    const browseRegion = target.closest("[data-browse-region]");
+    if (browseRegion) {
+      browseFilter.region = browseRegion.dataset.browseRegion || "all";
+      applyBrowseFilter();
+      browseRegion.focus({ preventScroll: true });
+      return;
+    }
+    const browseModality = target.closest("[data-browse-modality]");
+    if (browseModality) {
+      browseFilter.modality = browseModality.dataset.browseModality || "all";
+      applyBrowseFilter();
+      browseModality.focus({ preventScroll: true });
+      return;
+    }
+
+    const placementSubmit = target.closest("[data-placement-submit]");
+    if (placementSubmit) {
+      const answers = {};
+      app.querySelectorAll('input[type="radio"][name^="placement-"]:checked').forEach((input) => {
+        answers[input.name.replace(/^placement-/, "")] = input.value;
+      });
+      placementState.answers = answers;
+      placementState.submitted = true;
+      renderPlacement();
+      return;
+    }
+    const placementReset = target.closest("[data-placement-reset]");
+    if (placementReset) {
+      placementState = { answers: {}, submitted: false };
+      renderPlacement();
+      window.scrollTo(0, 0);
+      return;
+    }
 
     const zoomButton = target.closest("[data-art-zoom]");
     if (zoomButton) {
@@ -1217,6 +1399,8 @@
       applyGlossaryFilter();
     } else if (event.target && event.target.id === "viewerSlider") {
       applyViewerSlice(viewerState.plane, Number(event.target.value), { syncSlider: false });
+    } else if (event.target && event.target.name && event.target.name.startsWith("placement-")) {
+      placementState.answers[event.target.name.replace(/^placement-/, "")] = event.target.value;
     }
   });
 

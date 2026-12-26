@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.1.0",
+    "version": "3.2.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -20,9 +20,10 @@ window.COURSE = {
       "lessons": [
         "orientation",
         "density",
-        "volume",
-        "chest-overview"
-      ]
+        "volume"
+      ],
+      "region": "影像基础",
+      "modality": "CT"
     },
     {
       "id": "chest-anatomy",
@@ -33,13 +34,16 @@ window.COURSE = {
       "blurbEN": "Chest CT anatomy: lungs, airways, pulmonary vessels and mediastinum.",
       "accent": "sand",
       "lessons": [
+        "chest-overview",
         "two-trees",
         "paired-bronchus",
         "pulmonary-veins",
         "airway-tree",
         "lobes-pleura",
         "mediastinum"
-      ]
+      ],
+      "region": "胸部",
+      "modality": "CT"
     },
     {
       "id": "pelvis-ct",
@@ -52,7 +56,9 @@ window.COURSE = {
       "lessons": [
         "bone-window",
         "pelvis-bones"
-      ]
+      ],
+      "region": "骨盆",
+      "modality": "CT"
     },
     {
       "id": "report",
@@ -67,7 +73,9 @@ window.COURSE = {
         "report-structure",
         "report-words",
         "report-uncertainty"
-      ]
+      ],
+      "region": "读片辅助",
+      "modality": "CT"
     }
   ],
   "lessons": {
