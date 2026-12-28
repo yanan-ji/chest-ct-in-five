@@ -91,18 +91,338 @@
   let viewerState = { plane: "axial", lobe: "none", index: {}, dataset: "chest-ct" };
   const viewerDatasets = { "chest-ct": ctViewer, "brain-mri": mriViewer, "abdomen-ct": abdomenViewer, "neck-ct": neckViewer };
   const viewerPreloaded = new Set();
-  const viewerLessonIds = new Set([
-    "orientation", "density", "volume", "chest-overview",
-    "paired-bronchus", "lobes-pleura", "mediastinum"
-  ]);
-  for (const [id, plane] of Object.entries(viewerData().planes)) {
-    viewerState.index[id] = plane.defaultIndex;
+  // The builders export descending RAS slices. The chest stacks omit margins.
+  const axes = {
+    axial: ["sagittal","coronal"],
+    coronal: ["sagittal","axial"],
+    sagittal: ["coronal","axial"]
+  };
+
+  function offset(axis) {
+    const p = viewerData().planes;
+    const size = { sagittal:p.axial.width, coronal:p.axial.height, axial:p.coronal.height };
+    return size[axis]-1-p[axis].startIndex;
   }
-  if (mriViewer) {
-    for (const [id, plane] of Object.entries(mriViewer.planes)) {
-      viewerState.index[id] = plane.defaultIndex;
+
+  function imagePoint(frame, plane, event) {
+    const r = frame.getBoundingClientRect();
+    return [(event.clientX-r.left)*plane.width/r.width, (event.clientY-r.top)*plane.height/r.height];
+  }
+
+  function moveCrosshair(planeId, x, y) {
+    const values = [x,y].map((n,i) => Math.floor(n)-offset(axes[planeId][i]));
+    const valid = axes[planeId].every((axis,i) => values[i]>=0 && values[i]<viewerData().planes[axis].count);
+    const note = document.getElementById("linkNote");
+    if (note) note.textContent = valid ? "三个十字指向同一个位置。" : "该点超出其他切面的收录范围，请往图中央点。";
+    if (!valid) return;
+    axes[planeId].forEach((axis,i) => viewerState.index[axis] = values[i]);
+    applyViewerSlice(viewerState.plane,viewerState.index[viewerState.plane]);
+  }
+
+  function markerMarkup(plane) {
+    return Object.entries(plane.markers || {}).map(([pos,letter]) =>
+      `<span class="viewer-marker viewer-marker--${pos}" aria-hidden="true">${letter}</span>`).join("");
+  }
+
+  function linkedPanel() {
+    return `<section class="viewer-panel linked-panel">
+      <div class="eyebrow">三切面联动</div>
+      <p id="linkNote" role="status">点任意一张图，另外两张会跟着定位。</p>
+      ${axes[viewerState.plane].map(id => {
+        const p = viewerData().planes[id];
+        return `<div class="linked-tile">
+          <label for="range-${id}">${p.nameCN} <span id="count-${id}"></span></label>
+          <div class="viewer-frame" data-linked="${id}" style="aspect-ratio:${p.width}/${p.height}">
+            <img alt="${p.nameCN}定位图">
+            <svg viewBox="0 0 ${p.width} ${p.height}" aria-hidden="true"><path class="mini-outline" fill-rule="evenodd"></path></svg>
+            ${markerMarkup(p)}
+          </div>
+          <input type="range" id="range-${id}" min="0" max="${p.count-1}" data-linked-range="${id}">
+        </div>`;
+      }).join("")}</section>`;
+  }
+
+  function syncPlanes() {
+    if (!viewerState.linked) return;
+    for (const [id, p] of Object.entries(viewerData().planes)) {
+      const frame = app.querySelector(`[data-linked="${id}"]`);
+      const index = viewerState.index[id] ??= p.defaultIndex;
+      if (id !== viewerState.plane) {
+        const img = frame.querySelector("img");
+        if (img.dataset.index !== String(index)) {
+          img.src = assetUrl(p.images[index]);
+          img.dataset.index = index;
+        }
+        document.getElementById("range-"+id).value = index;
+        document.getElementById("count-"+id).textContent = `${index+1} / ${p.count}`;
+        frame.querySelector(".mini-outline").setAttribute("d",viewerPathFor(p,index,viewerState.lobe));
+      }
+      const [x,y] = axes[id].map(axis => (viewerState.index[axis] ?? viewerData().planes[axis].defaultIndex)+offset(axis)+0.5);
+      frame.style.setProperty("--cross-x", (100*x/p.width)+"%");
+      frame.style.setProperty("--cross-y", (100*y/p.height)+"%");
     }
   }
+
+  // Lesson illustrations use the builders' raw z/y coordinates, not slider positions.
+  const lessonViews = {
+    "abdomen-overview-axial": ["abdomen-ct","axial",44,"liver"],
+    "liver-spleen-axial": ["abdomen-ct","axial",41,"spleen"],
+    "kidneys-vessels-coronal": ["abdomen-ct","coronal",102,"kidney-right"],
+    "head-brain-skull-axial": ["neck-ct","axial",203,"brain"],
+    "thyroid-trachea-axial": ["neck-ct","axial",85,"thyroid"],
+    "carotid-vertebrae-axial": ["neck-ct","axial",98,"carotid"],
+    "ct-chest-coronal": ["chest-ct","coronal",154],
+    "ct-orientation-planes": ["chest-ct","axial",137,"none",true],
+    "ct-volume-crosshair": ["chest-ct","axial",137,"RUL",true],
+    "ct-volume-segmentation": ["chest-ct","axial",137,"all"],
+    "ct-volume-stack": ["chest-ct","axial",145],
+    "ct-pair": ["chest-ct","axial",124,"none",false,"同部位 · 另一病例"],
+    "brain-t1-regions": ["brain-mri","axial",95,"none",false,"脑 MRI · 另一病例"]
+  };
+
+  function viewForArt(art) {
+    return lessonViews[art] || (art.startsWith("ct-") ? ["chest-ct","axial",137] : null);
+  }
+
+  function lessonLinks(id, index, art) {
+    const view = viewForArt(art);
+    if (!view) return "";
+    const practice = view[0] === "abdomen-ct" ? `<a class="explore-link" href="#/practice${id === "abdomen-overview" ? "" : "/"+id}">在原图上练习 →</a>` : "";
+    return `<a class="explore-link" href="#/viewer/from/${id}/${index}">动态读片 · ${view[5] || "查看对应层面"} →</a> ${practice}`;
+  }
+
+  function openSlice(dataset, plane, raw, lobe="none", linked=false) {
+    const planes = viewerDatasets[dataset].planes;
+    const index = Object.fromEntries(Object.entries(planes).map(([k,p])=>[k,p.defaultIndex]));
+    index[plane] = planes[plane].startIndex - raw;
+    viewerState = { dataset, plane, index, lobe, linked };
+    if (linked && lobe !== "none") {
+      // Locate a wide interior row so both other views cross the highlighted organ.
+      const p = planes[plane];
+      const d = viewerPathFor(p,index[plane],lobe);
+      if (!d) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = p.width;
+      canvas.height = p.height;
+      const ctx = canvas.getContext("2d");
+      ctx.fill(new Path2D(d),"evenodd");
+      const pixels = ctx.getImageData(0,0,p.width,p.height).data;
+      let best = 0;
+      for (let y=0; y<p.height; y++) {
+        let run = 0;
+        for (let x=0; x<p.width; x++) {
+          run = pixels[(y*p.width+x)*4+3] > 200 ? run+1 : 0;
+          if (run > best) {
+            best = run;
+            const [a,b] = axes[plane];
+            index[a] = x-Math.floor(run/2)-offset(a);
+            index[b] = y-offset(b);
+          }
+        }
+      }
+    }
+  }
+
+
+  // A review item is either a course recall question or an abdominal target.
+  const organs = Object.fromEntries(course.practice.map(item => [item.id, item]));
+  let round = null;
+  let suspendedPractice = null;
+
+  function dueItems() {
+    const today = dateKey();
+    return Object.keys(state.reviews || {})
+      .filter(id => (organs[id] || lessonInfo[id]) && state.reviews[id].due <= today)
+      .sort((a,b) => state.reviews[a].due.localeCompare(state.reviews[b].due));
+  }
+
+  function recordAttempt(id, hit) {
+    state.reviews ||= {};
+    const previous = state.reviews[id];
+    const today = dateKey();
+    if (organs[id]) {
+      state.recognition ||= {};
+      const score = state.recognition[id] ||= { total: 0, hits: 0 };
+      score.total++;
+      if (hit) score.hits++;
+    }
+    if (!hit) {
+      state.reviews[id] = { due: today, stage: 0 };
+    } else if (previous && previous.due <= today) {
+      const days = [1, 3, 7][previous.stage];
+      if (days) {
+        const next = new Date();
+        next.setDate(next.getDate() + days);
+        state.reviews[id] = { due: dateKey(next), stage: previous.stage + 1 };
+      } else delete state.reviews[id];
+    }
+    saveState();
+  }
+
+  function practiceBanner() {
+    const due = dueItems().length;
+    return `<div class="practice-banner">
+      <a href="#/practice"><b>腹部 CT 认图</b> <span>在原图上找肝、脾和双肾 →</span></a>
+      <a href="#/practice/${due ? "review" : "records"}">${due ? `今日复习 · ${due} 题 →` : "练习记录 →"}</a>
+    </div>`;
+  }
+
+  function reviewList() {
+    const entries = Object.entries(state.reviews || {}).filter(([id]) => organs[id] || lessonInfo[id])
+      .sort((a,b) => a[1].due.localeCompare(b[1].due));
+    return `<div class="practice-log">
+      <h2>认图记录</h2>
+      <p>每次提交只记一次。这里显示累计答对数和总题数。</p>
+      <div class="score-grid">${course.practice.map(({id}) => {
+        const s = state.recognition?.[id];
+        return `<div>${organName(id)}<b>${s?.total ? Math.round(100*s.hits/s.total)+"%" : "未练习"}</b>
+          <small>${s ? `${s.hits} / ${s.total} 题` : "—"}</small></div>`;
+      }).join("")}</div>
+      <h2>错题复习</h2>
+      <p>答错的题当天可以重练。到期答对后，依次隔 1、3、7 天再练。最后一次答对就移出错题本。</p>
+      ${entries.length ? entries.map(([id, item]) => `<div class="review-entry">
+        <a href="#/lesson/${organs[id]?.lesson || id}/0">${organs[id] ? "认图 · "+organName(id) : esc(lessonInfo[id].lesson.titleCN)} ↗</a>
+        <b>${item.due <= dateKey() ? "今天复习" : readableDate(item.due)}</b></div>`).join("") : "<p>目前没有待复习的错题。</p>"}
+      </div>`;
+  }
+
+  function organName(id) {
+    return abdomenViewer.lobes.find(item => item.id === id).cn;
+  }
+
+  function startPractice(mode) {
+    let queue = course.practice.map(item => item.id);
+    if (mode === "review") queue = dueItems();
+    else if (mode === "records") queue = [];
+    else if (mode === "kidneys-aorta" || mode === "liver-spleen") {
+      queue = queue.filter(id => organs[id].lesson === mode);
+    }
+    round = { queue, mode, index: 0, hits: 0 };
+    document.title = "认图与复习 · 影像解剖五分钟";
+    renderPractice();
+  }
+
+  function renderPractice() {
+    stopAudio();
+    currentAudioBase = null;
+    const { queue, mode, index, hits } = round;
+    const id = queue[index];
+    const due = dueItems().length;
+    const nav = `<div class="practice-nav">
+      <a href="#/practice" aria-current="${!["review","records"].includes(mode)}">腹部认图</a>
+      <a href="#/practice/review" aria-current="${mode === "review"}">今日复习 · ${due}</a>
+      <a href="#/practice/records" aria-current="${mode === "records"}">练习记录</a></div>`;
+    if (!id) {
+      round = null;
+      app.innerHTML = `<section class="practice-view">${nav}
+        <h1 tabindex="-1">${index ? `本轮答对 ${hits} / ${index} 题` : mode === "records" ? "我的练习" : "今天的复习已完成"}</h1>
+        <div class="practice-actions">
+          ${due ? `<button class="drill-action" data-round="review">复习错题 · ${due} 题</button>` : ""}
+          <button class="drill-action" data-round="all">${index ? "换层再练" : "开始认图"}</button>
+          <a href="#/home">回学习地图</a>
+        </div>${reviewList()}</section>`;
+      return;
+    }
+    const organ = organs[id];
+    const quiz = lessonInfo[id]?.lesson.quiz;
+    const base = "assets/audio/lessons/" + (organ ? "find-"+id : id+"-quiz");
+    const heading = organ?.zh || quiz.questionCN;
+    const english = organ?.en || quiz.questionEN;
+    round.answered = false;
+    let task;
+    if (organ) {
+      const plane = abdomenViewer.planes.axial;
+      const slice = organ.slices[(state.recognition?.[id]?.total || 0) % organ.slices.length];
+      round.slice = slice;
+      round.cursor = [Math.floor(plane.width/2), Math.floor(plane.height/2)];
+      task = `<div class="drill-image">
+        <button type="button" class="viewer-frame" id="targetFrame" aria-label="腹部 CT，点击目标，或用方向键移动光标后按回车" style="aspect-ratio:${plane.width}/${plane.height}">
+          <img src="${assetUrl(plane.images[slice])}" alt="腹部 CT 横断位，第 ${slice+1} 张" draggable="false">
+          <svg viewBox="0 0 ${plane.width} ${plane.height}" aria-hidden="true">
+            <path id="targetOutline" fill-rule="evenodd"></path>
+            <circle id="targetPoint" r="3.2" visibility="hidden"></circle>
+          </svg>
+          ${markerMarkup(plane)}
+        </button>
+        <div class="drill-scale"><span>R　患者右侧</span><span>第 ${slice+1} 层</span><span>患者左侧　L</span></div>
+      </div>`;
+    } else {
+      task = `<div class="review-options">${quiz.options.map((o,i)=>`<button data-recall="${i}">${esc(o.cn)}<small>${esc(o.en)}</small></button>`).join("")}</div>`;
+    }
+    app.innerHTML = `<section class="practice-view">${nav}
+      <div class="drill-layout">
+        <div class="drill-prompt">
+          <div class="eyebrow">${mode === "review" ? "今日复习" : "腹部 CT · 横断位"}　${index+1} / ${queue.length}</div>
+          <h1 tabindex="-1">${esc(heading)}</h1>
+          <p lang="en">${esc(english)}</p>${listenRow(base)}
+        </div>
+        ${task}
+        <div class="drill-response">
+          <div id="verdict" role="status">${organ ? "直接点图中器官的内部，尽量避开边缘。" : "选出一个答案。"}</div>
+          <button class="drill-action" id="roundNext" hidden>${index+1 === queue.length ? "查看结果" : "下一题 →"}</button>
+          <div class="drill-foot"><a href="#/lesson/${organ?.lesson || id}/0">回看课程 ↗</a>
+          ${organ ? `<a id="inspectAnswer" hidden href="#/viewer/abdomen/${round.slice}/${id}">在三切面中看 ↗</a>` : ""}</div>
+          ${organ ? `<p class="drill-credit">TotalSegmentator-CT-Lite · s0245 · CC BY 4.0<br>按公开轮廓判题，仅供学习，未经临床复核。</p>` : ""}
+        </div>
+      </div></section>`;
+    currentAudioBase = base;
+    if (state.soundOn) playAudioBase(base);
+  }
+
+  function placePoint(x,y) {
+    const dot = document.getElementById("targetPoint");
+    dot.setAttribute("cx", x);
+    dot.setAttribute("cy", y);
+    dot.setAttribute("visibility","visible");
+    round.cursor = [x,y];
+  }
+
+  function submitPractice(target, event) {
+    if (!round || round.answered) return;
+    const id = round.queue[round.index];
+    const organ = organs[id];
+    let hit, feedback;
+    if (organ) {
+      const frame = target.closest("#targetFrame");
+      if (!frame || !frame.querySelector("img").naturalWidth) return;
+      const plane = abdomenViewer.planes.axial;
+      const [x,y] = event.detail ? imagePoint(frame, plane, event) : round.cursor;
+      const path = plane.lobePaths[round.slice][id];
+      const ctx = document.createElement("canvas").getContext("2d");
+      const inside = d => d && ctx.isPointInPath(new Path2D(d), x, y, "evenodd");
+      hit = Boolean(inside(path));
+      const other = abdomenViewer.lobes.find(l => inside(plane.lobePaths[round.slice][l.id]));
+      placePoint(x,y);
+      document.getElementById("targetOutline").setAttribute("d",path);
+      frame.setAttribute("aria-disabled","true");
+      document.getElementById("inspectAnswer").hidden = false;
+      feedback = hit ? `你找到了${organName(id)}。` :
+        `${other ? "你点到了"+other.cn+"。" : "这个点在轮廓外。"}金色区域是${organName(id)}，白圈是你点的位置。`;
+    } else {
+      const btn = target.closest("[data-recall]");
+      if (!btn) return;
+      const quiz = lessonInfo[id].lesson.quiz;
+      hit = quiz.options[Number(btn.dataset.recall)].correct;
+      app.querySelectorAll("[data-recall]").forEach((b,i) => {
+        b.disabled = true;
+        if (quiz.options[i].correct) b.classList.add("correct");
+      });
+      feedback = (hit ? "" : "正确答案是“"+quiz.options.find(o=>o.correct).cn+"”。")+quiz.correctCN;
+    }
+    stopAudio();
+    round.answered = true;
+    if (hit) round.hits++;
+    recordAttempt(id,hit);
+    app.querySelector('.practice-nav [href="#/practice/review"]').textContent = "今日复习 · " + dueItems().length;
+    const verdict = document.getElementById("verdict");
+    verdict.className = hit ? "hit" : "miss";
+    verdict.innerHTML = `<strong>${hit ? "答对了" : "已加入错题本"}</strong>${esc(feedback)}`;
+    const next = document.getElementById("roundNext");
+    next.hidden = false;
+    next.focus({preventScroll:true});
+    if (next.getBoundingClientRect().bottom > innerHeight) next.scrollIntoView({block:"nearest"});
+  }
+
 
   const LEVEL_KEY = { "入门": "beginner", "基础": "basic", "进阶": "advanced" };
 
@@ -286,11 +606,7 @@
 
   function setActiveNav(view) {
     document.querySelectorAll("[data-nav]").forEach((link) => {
-      const active =
-        (view === "glossary" && link.dataset.nav === "glossary") ||
-        (view === "viewer" && link.dataset.nav === "viewer") ||
-        (view === "placement" && link.dataset.nav === "placement") ||
-        (view !== "glossary" && view !== "viewer" && view !== "placement" && link.dataset.nav === "home");
+      const active = link.dataset.nav === (view === "lesson" ? "home" : view);
       link.classList.toggle("is-active", active);
       if (active) link.setAttribute("aria-current", "page");
       else link.removeAttribute("aria-current");
@@ -457,7 +773,7 @@
                 ${listenRow(audioBase)}
                 <p class="detail">${esc(step.detailCN)}<br><span class="en-detail">${esc(step.detailEN)}</span></p>
                 ${step.noteCN ? `<p class="micro-note">${esc(step.noteCN)}<br><span class="en-detail">${esc(step.noteEN)}</span></p>` : ""}
-                ${viewerLessonIds.has(id) ? `<a class="explore-link" href="#/viewer"><span>动态读片器</span> 把真实 CT 滑一滑 <span class="explore-link-en">CT viewer</span> →</a>` : ""}
+                ${lessonLinks(id,index,step.art)}
                 <div class="nav-row">
                   ${previous}
                   ${primaryLink(nextHref, nextCN, nextEN)}
@@ -747,6 +1063,7 @@
           <div class="stat"><strong>${glossary.terms.length}</strong><span>术语卡</span><em>terms</em></div>
         </section>
 
+        ${practiceBanner()}
         <a class="viewer-banner" href="#/viewer" aria-label="打开动态读片：滑动查看真实 CT、切换三个切面、高亮肺叶">
           <span class="viewer-banner-icon" aria-hidden="true">
             <svg viewBox="0 0 76 64">
@@ -760,8 +1077,8 @@
           </span>
           <span class="viewer-banner-copy">
             <span class="viewer-banner-kicker">NEW · DYNAMIC READING</span>
-            <strong>动态读片：把 CT 一页一页滑过去</strong>
-            <span>胸部 CT · 脑 MRI · 腹部 CT · 三切面滑动</span>
+            <strong>动态读片 · 三切面联动</strong>
+            <span>胸部、头颈、腹部 CT · 脑 MRI</span>
           </span>
           <span class="viewer-banner-arrow" aria-hidden="true">→</span>
         </a>
@@ -974,11 +1291,13 @@
     const lobe = viewerLobe(lobeId);
     if (!lobe || !lobe.keys.length) return "";
     const paths = plane.lobePaths[index] || {};
+    if (Object.hasOwn(paths, lobe.id)) return paths[lobe.id];
     return lobe.keys.map((key) => paths[key] || "").filter(Boolean).join(" ");
   }
 
   function viewerVisibleLobeNames(plane, index) {
     const paths = plane.lobePaths[index] || {};
+    if (viewerData() !== ctViewer) return viewerData().lobes.filter(l => paths[l.id]).map(l => l.cn);
     return ["RUL", "RML", "RLL", "LUL", "LLL"]
       .filter((key) => Boolean(paths[key]))
       .map(viewerLobeName);
@@ -1071,7 +1390,7 @@
 
     const selectedLobe = viewerLobe(viewerState.lobe);
     if (lobeStatus) {
-      if (!selectedLobe || selectedLobe.id === "none") lobeStatus.textContent = "当前不高亮任何肺叶。";
+      if (!selectedLobe || selectedLobe.id === "none") lobeStatus.textContent = "当前未开启高亮。";
       else if (!d) lobeStatus.textContent = `这一层没有切到${selectedLobe.cn}。`;
       else lobeStatus.textContent = `高亮：${selectedLobe.cn} · ${selectedLobe.en}`;
     }
@@ -1079,7 +1398,7 @@
       const names = viewerVisibleLobeNames(plane, safeIndex);
       visibleLobes.textContent = names.length
         ? `这一层可见：${names.join("、")}`
-        : "这一层没有肺叶分割标签。";
+        : "这一层没有可显示的标注。";
     }
 
     document.querySelectorAll("[data-viewer-jump]").forEach((button) => {
@@ -1087,6 +1406,7 @@
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
     });
+    syncPlanes();
     preloadViewerAround(planeId, safeIndex);
   }
 
@@ -1101,10 +1421,7 @@
     const index = Math.max(0, Math.min(viewerState.index[viewerState.plane] ?? plane.defaultIndex, plane.count - 1));
     viewerState.index[viewerState.plane] = index;
     const landmark = viewerLandmark(plane, index);
-    const markers = Object.entries(plane.markers || {}).map(([position, letter]) =>
-      `<span class="viewer-marker viewer-marker--${esc(position)}" aria-hidden="true">${esc(letter)}</span>`
-    ).join("");
-
+    const markers = markerMarkup(plane);
     const planeTabs = ["axial", "coronal", "sagittal"].map((planeId) => {
       const item = data.planes[planeId];
       if (!item) return "";
@@ -1136,24 +1453,14 @@
             ${datasetTab("us", "超声", false)}
           </div>`;
 
-    const ledeCN = viewerState.dataset === "brain-mri"
-      ? "当前为脑 MRI（T1 加权）：拖滑块或按 ← → 看不同层面。"
-      : viewerState.dataset === "abdomen-ct"
-        ? "当前为腹部 CT：拖滑块或按 ← → 看不同层面，点器官看范围。"
-        : "当前为胸部 CT：拖滑块或按 ← → 看不同层面，点肺叶看范围。";
-    const ledeEN = viewerState.dataset === "brain-mri"
-      ? "Currently brain T1 MRI: scroll through slices."
-      : viewerState.dataset === "abdomen-ct"
-        ? "Currently abdomen CT: scroll, switch planes, highlight organs."
-        : "Currently chest CT: scroll, switch planes, highlight lobes.";
-    const lede = `${ledeCN}<br><span class="en-detail">${ledeEN}</span>`;
-
+    const lede = `${data === ctViewer ? "胸部 CT" : modalityLabel} · 拖动滑块逐层查看。${showLobes ? "选择结构可以高亮它的轮廓。" : ""}`;
+    const label = data === ctViewer ? "肺叶" : "结构";
     const lobePanel = !showLobes ? "" : `
             <section class="viewer-panel">
-              <div class="eyebrow">HIGHLIGHT · 肺叶高亮</div>
+              <div class="eyebrow">HIGHLIGHT · ${label}高亮</div>
               <div class="viewer-lobe-buttons">${lobeButtons}</div>
-              <p class="viewer-auto-note">当前层没有所选肺叶时，会自动跳到最近可见的层面。</p>
-              <p class="viewer-lobe-status" id="viewerLobeStatus">当前不高亮任何肺叶。</p>
+              <p class="viewer-auto-note">当前层没有所选${label}时，会自动跳到最近可见的层面。</p>
+              <p class="viewer-lobe-status" id="viewerLobeStatus">当前未开启高亮。</p>
               <p class="viewer-visible" id="viewerVisibleLobes"></p>
             </section>`;
 
@@ -1162,8 +1469,8 @@
       : viewerState.dataset === "chest-ct"
         ? `<a class="viewer-source-link" href="#/lesson/lobes-pleura/0">先学“肺叶与胸膜” →</a>`
         : viewerState.dataset === "abdomen-ct"
-          ? `<span class="viewer-source-note">腹部课程待加入</span>`
-          : `<span class="viewer-source-note">头颈课程待加入</span>`;
+          ? `<a class="viewer-source-link" href="#/lesson/abdomen-overview/0">学习腹部 CT →</a>`
+          : `<a class="viewer-source-link" href="#/lesson/head-brain-skull/0">学习头颈 CT →</a>`;
 
     app.innerHTML = `
       <div class="viewer-view">
@@ -1172,14 +1479,19 @@
           <h1 tabindex="-1">把影像一页一页滑过去</h1>
           <p class="viewer-lede">${lede}</p>
           ${modalityTabs}
+          <div class="view-actions">
+            <button id="linkPlanes" aria-pressed="${!!viewerState.linked}">三切面联动 · ${viewerState.linked ? "已开" : "开启"}</button>
+            ${data === abdomenViewer ? '<a href="#/practice">腹部认图 →</a>' : ""}
+            ${currentRoute.back ? `<a href="${currentRoute.back}">← 返回${currentRoute.back.startsWith("#/practice") ? "练习" : "课程"}</a>` : ""}
+          </div>
         </div>
-        <div class="viewer-layout">
+        <div class="viewer-layout${viewerState.linked ? " is-linked" : ""}">
           <section class="viewer-main" aria-label="影像 · ${esc(modalityLabel)}">
             <div class="viewer-toolbar">
               <div class="plane-tabs" role="tablist" aria-label="切面">${planeTabs}</div>
               <div class="viewer-count" id="viewerCount">第 ${index + 1} / ${plane.count} 张</div>
             </div>
-            <div class="viewer-frame" id="viewerFrame" style="aspect-ratio:${plane.width}/${plane.height}">
+            <div class="viewer-frame" id="viewerFrame" ${viewerState.linked ? `data-linked="${viewerState.plane}"` : ""} style="aspect-ratio:${plane.width}/${plane.height}">
               <img id="viewerImage" src="${esc(assetUrl(plane.images[index]))}" alt="${esc(plane.nameCN)} ${esc(modalityLabel)} 教学示例，第 ${index + 1} / ${plane.count} 张${landmark ? `，${esc(landmark.cn)}` : ""}" decoding="async">
               <svg id="viewerOverlay" viewBox="0 0 ${plane.width} ${plane.height}" aria-hidden="true"><path id="viewerPath" d="" fill-rule="evenodd"></path></svg>
               ${markers}
@@ -1200,6 +1512,7 @@
             </div>
           </section>
           <aside class="viewer-side">
+            ${viewerState.linked ? linkedPanel() : ""}
             <section class="viewer-panel">
               <div class="eyebrow">PLANE · 切面</div>
               <h2>${esc(plane.nameCN)} <span>${esc(plane.nameEN)}</span></h2>
@@ -1232,6 +1545,20 @@
     if (raw === "/glossary") return { view: "glossary" };
     if (raw === "/viewer") return { view: "viewer" };
     if (raw === "/placement") return { view: "placement" };
+    const practice = raw.match(/^\/practice(?:\/(review|records|kidneys-aorta|liver-spleen))?$/);
+    if (practice) return { view:"practice", mode:practice[1] || "all" };
+    const from = raw.match(/^\/viewer\/from\/([a-z0-9-]+)\/(\d+)$/);
+    if (from) {
+      const step = lessonInfo[from[1]]?.lesson.steps[Number(from[2])];
+      const view = step && viewForArt(step.art);
+      if (view) return { view:"viewer", slice:view, back:`#/lesson/${from[1]}/${from[2]}` };
+    }
+    const inspect = raw.match(/^\/viewer\/abdomen\/(\d+)\/([a-z-]+)$/);
+    if (inspect && organs[inspect[2]]?.slices.includes(Number(inspect[1]))) {
+      return { view:"viewer", slice:["abdomen-ct","axial",abdomenViewer.planes.axial.startIndex-Number(inspect[1]),inspect[2],true], back:"#/practice" };
+    }
+
+
     const match = raw.match(/^\/lesson\/([a-z0-9-]+)(?:\/(\d+))?$/);
     if (match && lessonInfo[match[1]]) {
       return { view: "lesson", id: match[1], step: Number(match[2] || 0) };
@@ -1248,7 +1575,15 @@
       render();
       return;
     }
+    // Keep the submitted question intact while inspecting its location in 3D.
+    if (round?.answered && route.view === "viewer" && route.back === "#/practice") {
+      suspendedPractice = { round, section: app.firstElementChild, audio: currentAudioBase };
+    }
+    if (suspendedPractice && route.view === "viewer" && route.back === "#/practice") {
+      route.back += suspendedPractice.round.mode === "all" ? "" : "/" + suspendedPractice.round.mode;
+    }
     currentRoute = route;
+    round = null;
     setActiveNav(route.view);
     updateTodayUI();
     updateSoundUI();
@@ -1258,13 +1593,22 @@
     } else if (route.view === "glossary") {
       renderGlossary();
     } else if (route.view === "viewer") {
+      if (route.slice) openSlice(...route.slice);
       renderViewer();
+    } else if (route.view === "practice") {
+      if (suspendedPractice?.round.mode === route.mode) {
+        document.title = "认图与复习 · 影像解剖五分钟";
+        round = suspendedPractice.round;
+        currentAudioBase = suspendedPractice.audio;
+        app.replaceChildren(suspendedPractice.section);
+      } else startPractice(route.mode);
     } else if (route.view === "placement") {
       renderPlacement();
     } else {
       renderLesson(route.id, route.step);
     }
 
+    if (route.view !== "viewer") suspendedPractice = null;
     window.scrollTo(0, 0);
     const heading = app.querySelector("h1, h2");
     if (heading) {
@@ -1314,6 +1658,7 @@
       }
       liveAnnouncer.textContent = quiz.correctCN;
     } else {
+      recordAttempt(id,false);
       button.classList.add("is-wrong");
       button.disabled = true;
       if (feedback) {
@@ -1328,6 +1673,40 @@
   app.addEventListener("click", (event) => {
     const target = event.target instanceof Element ? event.target : null;
     if (!target) return;
+
+    if (currentRoute.view === "practice") {
+      const start = target.closest("[data-round]");
+      if (start) {
+        const hash = start.dataset.round === "review" ? "#/practice/review" : "#/practice";
+        if (location.hash === hash) render();
+        else location.hash = hash;
+        return;
+      }
+      if (target.closest("#roundNext") && round?.answered) {
+        round.index++;
+        renderPractice();
+        window.scrollTo(0,0);
+        app.querySelector("h1").focus({preventScroll:true});
+        return;
+      }
+      if (target.closest("#targetFrame, [data-recall]")) {
+        submitPractice(target,event);
+        return;
+      }
+    }
+    if (target.closest("#linkPlanes")) {
+      viewerState.linked = !viewerState.linked;
+      renderViewer();
+      document.getElementById("linkPlanes").focus({preventScroll:true});
+      return;
+    }
+    const frame = target.closest("[data-linked]");
+    if (frame) {
+      const id = frame.dataset.linked;
+      moveCrosshair(id,...imagePoint(frame,viewerData().planes[id],event));
+      return;
+    }
+
 
     const browseRegion = target.closest("[data-browse-region]");
     if (browseRegion) {
@@ -1451,6 +1830,11 @@
 
     const datasetButton = target.closest("[data-viewer-dataset]");
     if (datasetButton) {
+      if (currentRoute.slice) {
+        history.replaceState(null, "", "#/viewer");
+        currentRoute = { view:"viewer" };
+        suspendedPractice = null;
+      }
       viewerState.dataset = datasetButton.dataset.viewerDataset || "chest-ct";
       viewerState.plane = "axial";
       viewerState.lobe = "none";
@@ -1462,7 +1846,7 @@
     const planeButton = target.closest("[data-viewer-plane]");
     if (planeButton) {
       viewerState.plane = planeButton.dataset.viewerPlane;
-      ensureViewerLobeSlice();
+      if (!viewerState.linked) ensureViewerLobeSlice();
       renderViewer();
       app.querySelector(`[data-viewer-plane="${viewerState.plane}"]`)?.focus({ preventScroll: true });
       return;
@@ -1507,7 +1891,22 @@
     }
   });
 
+  app.addEventListener("keydown", event => {
+    if (event.target.id !== "targetFrame" || !round || round.answered) return;
+    const delta = {ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
+    if (!delta) return;
+    event.preventDefault();
+    const p = abdomenViewer.planes.axial;
+    placePoint(...round.cursor.map((n,i) => Math.max(0,Math.min([p.width,p.height][i]-1,n+delta[i]*(event.shiftKey?10:1)))));
+  });
+
+
   app.addEventListener("input", (event) => {
+    if (event.target.dataset.linkedRange) {
+      viewerState.index[event.target.dataset.linkedRange] = Number(event.target.value);
+      syncPlanes();
+      return;
+    }
     if (event.target && event.target.id === "glossarySearch") {
       glossaryUI.query = event.target.value;
       applyGlossaryFilter();
@@ -1530,13 +1929,15 @@
   });
 
   resetBtn.addEventListener("click", () => {
-    if (!window.confirm("清除本机上的课程进度和打卡记录？这个操作不能撤销。")) return;
+    if (!window.confirm("清除本机上的课程进度、打卡、认图和错题记录？这个操作不能撤销。")) return;
     try {
       localStorage.removeItem(STORAGE_KEY);
       localStorage.removeItem(LEGACY_KEY);
     } catch (err) {
       // Nothing else to do.
     }
+    suspendedPractice = null;
+    round = null;
     state = {
       version: 2,
       completed: {},
@@ -1564,7 +1965,7 @@
   });
   window.addEventListener("hashchange", render);
 
-  const ctSlices = Object.values(ctViewer.planes).reduce((sum, plane) => sum + plane.count, 0);
+  const ctSlices = [ctViewer,abdomenViewer,neckViewer].filter(Boolean).flatMap(data => Object.values(data.planes)).reduce((sum, plane) => sum + plane.count, 0);
   const mriSlices = mriViewer ? Object.values(mriViewer.planes).reduce((sum, plane) => sum + plane.count, 0) : 0;
   footerCount.textContent = `${orderedLessons.length} 节短课 · ${glossary.terms.length} 个术语 · CT ${ctSlices} 张${mriSlices ? ` · MRI ${mriSlices} 张` : ""}`;
 

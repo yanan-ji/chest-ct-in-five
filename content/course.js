@@ -1,6 +1,6 @@
 window.COURSE = {
   "meta": {
-    "version": "3.12.0",
+    "version": "4.0.0",
     "titleCN": "影像解剖五分钟",
     "titleEN": "Imaging Anatomy in Five",
     "taglineCN": "每天 5 分钟，看懂影像解剖",
@@ -8,6 +8,12 @@ window.COURSE = {
     "descriptionCN": "按部位和影像方式编排的影像解剖与读片入门短课：听、看、点一下，一次只学一个概念。",
     "lessonMinutes": 5
   },
+  "practice": [
+    {"id":"liver", "zh":"请点出肝", "en":"Find the liver", "slices":[53,60,48,65], "lesson":"liver-spleen"},
+    {"id":"spleen", "zh":"请点出脾", "en":"Find the spleen", "slices":[42,53,35,49], "lesson":"liver-spleen"},
+    {"id":"kidney-right", "zh":"请点出右肾", "en":"Find the right kidney", "slices":[89,85,91,83], "lesson":"kidneys-aorta"},
+    {"id":"kidney-left", "zh":"请点出左肾", "en":"Find the left kidney", "slices":[79,73,81,76], "lesson":"kidneys-aorta"}
+  ],
   "modules": [
     {
       "id": "first-look",

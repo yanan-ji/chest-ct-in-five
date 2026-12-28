@@ -5,10 +5,12 @@
 
 **在线访问：<https://yanan-ji.github.io/chest-ct-in-five/>**
 
-- 5 个模块 · 14 节短课 · 58 个学习屏 · 36 个术语卡
-- 影像基础 / 胸部 · CT / 骨盆 · CT / 脑 · MRI / 颈部 · 超声
+- 7 个模块 · 20 节短课 · 76 个学习屏 · 50 个术语卡
+- 影像基础 / 胸部 · CT / 骨盆 · CT / 脑 · MRI / 颈部 · 超声 / 腹部 · CT / 头颈 · CT
 - 前四课用真实 CT 切片讲方位、CT 值、窗技术和胸部区域
-- 动态读片器：584 张 CT 切片、三切面、肺叶高亮
+- 动态读片器支持胸部、腹部、头颈 CT 和脑 MRI，共 2539 张切片，支持三个切面同步定位。
+- [腹部 CT 认图练习](https://yanan-ji.github.io/chest-ct-in-five/#/practice)可点选肝、脾和双肾，查看公开轮廓。
+- [今日复习](https://yanan-ji.github.io/chest-ct-in-five/#/practice/review)收录认图和课内回忆题的错题。到期答对后，分别间隔 1、3、7 天重练。
 - 课程页主图可点击放大；图片优先、正文与辅助文字分层
 - 首页按部位/主题 × 影像方式筛选；8 道分诊小测可给学习起点
 - 目前 CT 为主；MRI、超声各 1 课试读，X 光/DR 待加入
@@ -42,10 +44,11 @@
 - 真实 CT：Mikael Häggström，*High-resolution computed tomograph of a normal thorax, axial plane (42)*，
   Public Domain / CC0，Wikimedia Commons。
   <https://commons.wikimedia.org/wiki/File:High-resolution_computed_tomograph_of_a_normal_thorax,_axial_plane_(42).jpg>
-- 动态读片 CT 与肺叶分割：**TotalSegmentator-CT-Lite**（Hugging Face，CC BY 4.0），case `s1278`。
+- 动态读片 CT、认图练习与器官分割：**TotalSegmentator-CT-Lite**（Hugging Face，CC BY 4.0），胸部 `s1278`、腹部 `s0245`、头颈 `s0326`。
   原始论文：Wasserthal J, Breit HC, Meyer MT, et al. *TotalSegmentator: Robust Segmentation of 104 Anatomic Structures in CT Images*.
   Radiology: Artificial Intelligence. 2023;5(5):e230024. DOI: 10.1148/ryai.230024。
   数据集：<https://huggingface.co/datasets/YongchengYAO/TotalSegmentator-CT-Lite>
+- 脑 MRI 动态读片来自 OpenNeuro ds000107 sub-05 T1w（CC BY 4.0）。
 - 骨盆 CT 图：**MedPelvis3D v4.0.0**，病例 `600001`，CC BY 4.0。
   DOI: 10.5281/zenodo.23290740 ｜ <https://zenodo.org/records/23290740>
 - 前四课真实 CT 图：同样来自 TotalSegmentator-CT-Lite `s1278`（CC BY 4.0）的 CT 与公开 mask；`assets/ct-lessons/` 内有逐图说明。
